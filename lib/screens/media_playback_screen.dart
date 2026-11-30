@@ -15,6 +15,7 @@ import '../models/retell_settings.dart';
 import '../models/sentence.dart';
 import '../models/word_highlight_binding.dart';
 import '../providers/collection_provider.dart';
+import '../providers/local_llm_settings_provider.dart';
 import '../providers/media_engine/media_engine_provider.dart';
 import '../providers/media_engine/media_sense_group_range_playback.dart';
 import '../providers/media_playback/media_playback_provider.dart';
@@ -520,9 +521,11 @@ class _MediaPlaybackScreenState extends ConsumerState<MediaPlaybackScreen>
     );
     final resolvedPlayingLocalIndex =
         playingLocalIndex ?? currentSentenceIndex ?? -1;
-    // 显示字幕时，收藏句原文下方附弱化译文；未登录不显示。
+    // 显示字幕时，收藏句原文下方附弱化译文；未登录不显示（配置了本地大模型时照常显示）。
     final showsBookmarkedTranslation =
-        state.settings.showTranscript && ref.watch(isAuthenticatedProvider);
+        state.settings.showTranscript &&
+        (ref.watch(isAuthenticatedProvider) ||
+            ref.watch(localAiEnabledProvider));
 
     final singleSentencePane = FreePlayerSentencePager(
       key: PageStorageKey('media-single-sentence-${audioItem.id}-${mode.name}'),

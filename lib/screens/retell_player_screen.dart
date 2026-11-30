@@ -31,6 +31,7 @@ import '../models/word_highlight_binding.dart';
 import '../providers/learning_plan_provider.dart';
 import '../providers/learning_progress_provider.dart';
 import '../providers/learning_settings_provider.dart';
+import '../providers/local_llm_settings_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/listening_practice/listening_practice_provider.dart';
 import '../providers/learning_session/learning_session_provider.dart';
@@ -1831,7 +1832,8 @@ class _RetellPlayerScreenState extends ConsumerState<RetellPlayerScreen>
                             ),
                             onSignInRequired: _handleTranslationSignInRequired,
                           )
-                        : ref.watch(isAuthenticatedProvider)
+                        : (ref.watch(isAuthenticatedProvider) ||
+                              ref.watch(localAiEnabledProvider))
                         ? bookmarkedSentenceTranslationBuilder(
                             theme: theme,
                             audioItemId: widget.audioItemId,

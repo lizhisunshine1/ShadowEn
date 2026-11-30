@@ -15,6 +15,8 @@ import '../features/baidu_netdisk/providers/baidu_netdisk_providers.dart';
 import '../features/remote_config/remote_config.dart';
 import '../features/remote_config/remote_config_providers.dart';
 import '../l10n/app_localizations.dart';
+import '../services/offline_ai_package_importer.dart';
+import '../services/offline_ai_package_picker.dart';
 import '../theme/app_theme.dart';
 import 'add_audio_dialog.dart';
 import 'common/form_input_style.dart';
@@ -37,6 +39,7 @@ Future<void> showImportAudioSheet(
 enum _ImportStep {
   chooseSource,
   localFile,
+  aiPackage,
   directUrl,
   cloudDrive,
   baiduNetdisk,
@@ -244,6 +247,7 @@ class _ImportAudioFlowSheetState extends ConsumerState<ImportAudioFlowSheet> {
     return switch (_step) {
       _ImportStep.chooseSource => l10n.importAudio,
       _ImportStep.localFile => l10n.importAudioFromFile,
+      _ImportStep.aiPackage => '导入解析 JSON',
       _ImportStep.directUrl => l10n.importAudioFromUrl,
       _ImportStep.cloudDrive => l10n.importAudioFromCloudDrive,
       _ImportStep.baiduNetdisk => _directoryName(l10n, baiduState.currentPath),
@@ -265,6 +269,7 @@ class _ImportAudioFlowSheetState extends ConsumerState<ImportAudioFlowSheet> {
           key: const ValueKey('choose-source'),
           showCloudDrive: cloudDriveImportEnabled,
           onLocalFile: () => setState(() => _step = _ImportStep.localFile),
+          onAiPackage: () => setState(() => _step = _ImportStep.aiPackage),
           onDirectUrl: () => setState(() => _step = _ImportStep.directUrl),
           onCloudDrive: () => setState(() => _step = _ImportStep.cloudDrive),
         ),
@@ -278,6 +283,10 @@ class _ImportAudioFlowSheetState extends ConsumerState<ImportAudioFlowSheet> {
             setState(() => _localImporting = isImporting);
           },
           onPickerDismissedEmpty: _goBackToSource,
+        ),
+        _ImportStep.aiPackage => _AiPackagePanel(
+          key: const ValueKey('ai-package'),
+          onBack: _goBackToSource,
         ),
         _ImportStep.directUrl => _DirectUrlPanel(
           key: const ValueKey('direct-url'),
@@ -682,12 +691,14 @@ class _ChooseSourcePanel extends StatelessWidget {
     super.key,
     required this.showCloudDrive,
     required this.onLocalFile,
+    required this.onAiPackage,
     required this.onDirectUrl,
     required this.onCloudDrive,
   });
 
   final bool showCloudDrive;
   final VoidCallback onLocalFile;
+  final VoidCallback onAiPackage;
   final VoidCallback onDirectUrl;
   final VoidCallback onCloudDrive;
 
@@ -703,6 +714,19 @@ class _ChooseSourcePanel extends StatelessWidget {
           leading: _importOptionSvgIcon(context, 'assets/icon/file-input.svg'),
           title: l10n.importAudioFromFile,
           onTap: onLocalFile,
+        ),
+        const SizedBox(height: 8),
+        // 解析包与音频字幕同批导入：先走上面的音频入口，再从这里把脚本产出的
+        // JSON 写进本地缓存，逐句精听就不用再等大模型逐句生成。
+        _ImportOptionTile(
+          key: const ValueKey('import-option-ai-package'),
+          leading: Icon(
+            Icons.data_object,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          title: '导入解析 JSON（可选）',
+          description: '配合上面的音频与字幕，一次导入脚本生成的翻译/解析/意群',
+          onTap: onAiPackage,
         ),
         if (showCloudDrive) ...[
           const SizedBox(height: 8),
@@ -724,6 +748,143 @@ class _ChooseSourcePanel extends StatelessWidget {
           description: l10n.importAudioFromUrlDescription,
           onTap: onDirectUrl,
         ),
+      ],
+    );
+  }
+}
+
+class _AiPackagePanel extends ConsumerStatefulWidget {
+  const _AiPackagePanel({super.key, required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  ConsumerState<_AiPackagePanel> createState() => _AiPackagePanelState();
+}
+
+/// 导入脚本产出的解析包（`<文件名>_ai_package.json`）。
+///
+/// 只写本地 AI 缓存，不新增素材；音频与字幕仍按「从文件导入」正常导入。
+class _AiPackagePanelState extends ConsumerState<_AiPackagePanel> {
+  bool _importing = false;
+  int _done = 0;
+  int _total = 0;
+  OfflineAiPackageImportResult? _result;
+
+  Future<void> _pickAndImport() async {
+    setState(() {
+      _importing = true;
+      _done = 0;
+      _total = 0;
+      _result = null;
+    });
+    try {
+      final result = await pickAndImportOfflineAiPackage(
+        ref,
+        onProgress: (done, total) {
+          if (!mounted) return;
+          // 上千句时逐句刷新会拖慢 UI，按 10 句粒度更新进度即可。
+          if (done % 10 != 0 && done != total) return;
+          setState(() {
+            _done = done;
+            _total = total;
+          });
+        },
+      );
+      if (!mounted) return;
+      if (result == null) {
+        setState(() => _importing = false);
+        return;
+      }
+      setState(() {
+        _result = result;
+        _importing = false;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '导入完成：解析 ${result.analysisCount} 句 / '
+              '翻译 ${result.translationCount} 句 / '
+              '意群 ${result.senseGroupCount} 句',
+            ),
+          ),
+        );
+    } on FormatException catch (error) {
+      _fail(error.message);
+    } on StateError catch (error) {
+      _fail(error.message);
+    } catch (error) {
+      _fail('导入失败：$error');
+    }
+  }
+
+  void _fail(String message) {
+    if (!mounted) return;
+    setState(() => _importing = false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final result = _result;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '选择脚本在电脑上生成的解析包（JSON），导入后逐句点'
+          '「解析 / 翻译 / 小意群」直接显示结果，不再请求大模型。',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s),
+        Text(
+          '音频与字幕仍需在「从文件导入」里单独导入同一个文件夹的 m4a 与 srt，'
+          '两边导入后句子才能对上。',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.m),
+        Row(
+          children: [
+            FilledButton.tonal(
+              onPressed: _importing ? null : _pickAndImport,
+              child: const Text('选择 JSON 解析包'),
+            ),
+            if (_importing) ...[
+              const SizedBox(width: AppSpacing.s),
+              Text(
+                _total == 0 ? '准备中…' : '$_done / $_total',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+        if (result != null) ...[
+          const SizedBox(height: AppSpacing.s),
+          Text(
+            '共 ${result.totalEntries} 句：'
+            '解析 ${result.analysisCount}、'
+            '翻译 ${result.translationCount}、'
+            '意群 ${result.senseGroupCount}，'
+            '跳过 ${result.skippedCount}。',
+            style: theme.textTheme.bodySmall,
+          ),
+          for (final warning in result.warnings.take(5))
+            Text(
+              '· $warning',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+        ],
       ],
     );
   }

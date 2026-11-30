@@ -92,11 +92,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Echo Loop Dev")
+            resValue("string", "app_name", "ShadowEn Dev")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Echo Loop")
+            resValue("string", "app_name", "ShadowEn")
         }
     }
 }

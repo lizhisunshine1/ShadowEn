@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "source": "demo.mp4",
+  "generated_at": "2026-11-26T10:44:32",
+  "items": [
+    {
+      "start": "00:00:01,000",
+      "end": "00:00:03,500",
+      "text": "We have so much in common, even small things.",
+      "translation": "我们有很多共同点，甚至连小事都一样。",
+      "analysis": {
+        "vocabulary": [
+          {
+            "term": "have in common",
+            "note": "固定搭配，意为“有共同点”。常用于描述两个人在兴趣、观点或经历上的相似之处。"
+          }
+        ],
+        "listening": [
+          {
+            "phrase": "so much in common",
+            "note": "自然语流中 much 的 /tʃ/ 与后面的 in 连读，听起来像 /mutʃɪn/。"
+          }
+        ],
+        "grammar": [
+          {
+            "point": "even + 名词短语",
+            "note": "even 表示递进强调，意为“甚至连……也”，暗示相似程度很高。"
+          }
+        ]
+      },
+      "sense_groups": {
+        "medium": [
+          "We have",
+          " so much in common,",
+          " even small things."
+        ],
+        "fine": [
+          "We",
+          " have",
+          " so much in common,",
+          " even",
+          " small things."
+        ]
+      },
+      "previous": "",
+      "next": "And it's not you.",
+      "index": 0
+    },
+    {
+      "start": "00:00:03,500",
+      "end": "00:00:05,200",
+      "text": "And it's not you.",
+      "translation": "而且也不是你。",
+      "analysis": {
+        "vocabulary": [
+          {
+            "term": "not you",
+            "note": "否定指向对方，承接上文的排比。"
+          }
+        ],
+        "listening": [
+          {
+            "phrase": "it's not",
+            "note": "it's 弱读为 /ɪts/，与 not 连读。"
+          }
+        ],
+        "grammar": [
+          {
+            "point": "And + 省略句",
+            "note": "承接上文的省略表达，保持口语节奏。"
+          }
+        ]
+      },
+      "sense_groups": {
+        "medium": [
+          "And it's not you."
+        ],
+        "fine": [
+          "And",
+          " it's not you."
+        ]
+      },
+      "previous": "We have so much in common, even small things.",
+      "next": "I thought we were the same.",
+      "index": 1
+    },
+    {
+      "start": "00:00:05,200",
+      "end": "00:00:07,000",
+      "text": "I thought we were the same.",
+      "translation": "我以为我们是一样的。",
+      "analysis": {
+        "vocabulary": [
+          {
+            "term": "the same",
+            "note": "表示“一模一样”，此处指性格或处境相同。"
+          }
+        ],
+        "listening": [
+          {
+            "phrase": "thought we",
+            "note": "thought 结尾的 /t/ 与 we 连读，听起来像 /θɔːtwi/。"
+          }
+        ],
+        "grammar": [
+          {
+            "point": "thought + 宾语从句",
+            "note": "过去时表达原先的判断，暗示现在发现并非如此。"
+          }
+        ]
+      },
+      "sense_groups": {
+        "medium": [
+          "I thought",
+          " we were the same."
+        ],
+        "fine": [
+          "I",
+          " thought",
+          " we were",
+          " the same."
+        ]
+      },
+      "previous": "And it's not you.",
+      "next": "",
+      "index": 2
+    }
+  ]
+}

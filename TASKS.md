@@ -67,6 +67,31 @@
 
 - [x] 分栏拖动修正：剪辑页与字幕编辑页拖动中的左栏宽度按当前窗口范围限制，拖动期间缩放窗口不再挤压右栏；剪辑页算不出有效比例时保留原偏好而不是恢复默认。两页的分栏比例偏好抽为共用的 `SideBySideSplitFractionNotifier`（各自独立存储键），左右栏宽度范围复用 `PracticeMediaExtentRange.sideBySideColumns`；字幕页 `setMediaFraction` 更名为 `setFraction`。分隔条在拖动中被移出树（窗口缩放切换布局）时帧后补发拖动结束，三处使用方按结果保存且不残留拖动宽度。剪辑页集成测试补注入内存 SharedPreferences（原提交后整套用例无法打开页面）。测试：分隔条组件回归、剪辑页 7 项与字幕编辑页 4 项 macOS 集成测试（含拖动中缩放窗口回归）、相关单元 / 组件测试 277 项通过。**完成时间**: 2026-11-18
 
+## 本地能力与离线流程（从参考实现移植）
+
+- [x] 不再强制提示版本升级：`BuildConfig.enableAppUpdatePrompt`（编译期 `APP_UPDATE_PROMPT`，默认 false）关闭后 `AppUpdateProvider.checkInBackground / manualCheck` 直接返回无更新，冷启动不再弹窗；需要恢复时改开关即可。**完成时间**: 2026-11-29。已在 Android 模拟器多次冷启动确认无升级弹窗。
+- [x] 手机端可配置 OpenAI 协议本地大模型：设置页 → Learning → 「AI 模型（本地）」（`AiModelSettingsScreen`），可填接口地址、模型名、可选 API Key 并测试连接；配置存 `SharedPreferences`（`local_llm_enabled/base_url/model/api_key`，默认智谱 `https://open.bigmodel.cn/api/paas/v4` + `glm-4-flash`）。`LocalLlmClient` 走 `POST {base}/chat/completions`，负责逐句翻译、解析、意群；`SentenceAiProvider` 在本地可用时跳过登录与额度校验，未配置时回落云端原链路。**完成时间**: 2026-11-29
+  - 模拟器实测（未登录）：测试连接返回「连接成功（8437ms）：OK」；新导入素材首句 `[SentenceAI] 解析发起网络请求 key=a1302ff4` → `[AI-API] 解析走本地大模型`，译文与 Key Vocabulary、Minor Chunks 均正常产出并写缓存（翻译 9.3s、解析 11.1s、意群 6.9s）。
+  - 未完成的验证：Android / iOS 真机在手机网络下直连局域网模型、错误地址与超时的提示文案。
+- [x] 导入离线解析包两个入口：`OfflineAiPackageImporter` 把脚本产出的 JSON（翻译 / 解析 / 意群）按缓存键写入本地缓存，`OfflineAiPackagePicker` 复用「选文件 → 读字节 → 导入」流程。入口①「导入音频」面板新增「导入解析 JSON（可选）」；入口②「AI 模型（本地）」页内「选择 JSON 解析包」。**完成时间**: 2026-11-29
+  - 模拟器实测：入口②选中样例包后提示「共 3 句：解析 3、翻译 3、意群 3，跳过 0」；入口①随音频一起导入后，逐句精听面板立即命中缓存（日志 `解析命中数据库缓存 key=d6bbf2cf`，预热 `translation=hit analysis=hit senseGroups=hit`），无需联网。
+- [x] Windows 端离线打包脚本：`scripts/offline_ai_package.py`（音频 → ASR 纠错 → 翻译 → 解析 → 意群 → `*_ai_package.json` + `.srt`）与 `scripts/offline_ai_package_from_subs.py`（已有字幕直接出包，不跑 ASR），带 `--selftest / --validate / --asr-model / --limit / --force`；说明见 `scripts/README_offline_ai.md`。**完成时间**: 2026-11-29
+  - 实测：两个脚本自检与 `--validate` 通过；用 Windows SAPI 合成 4 句英文音频跑完整链路，产出 3 句的包并按 App 格式校验通过，导入 App 后逐句精听可直接出译文与解析。
+- [x] 相关单元测试：`local_llm_client_test`、`offline_ai_package_importer_test`、`local_llm_settings_test` 与同步后的 `sentence_ai_provider_test`（含本地模式无需登录用例）全部通过。**完成时间**: 2026-11-29
+- [x] 真机（Redmi 24129RT7CC / Android 15）验证与默认值对齐。**完成时间**: 2026-11-30
+  - 本地构建缺 Supabase 凭据导致邮箱验证码登录报「操作失败」：debug 包 `apiBaseUrl` 默认 `http://localhost:3000`，且 `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` 只能由 `--dart-define` 注入。补齐 dart-define（全球与国内 Supabase 地址 + publishable key）后登录成功，账户页显示已登录，`[AuthToken] Token Gate 放行`，用量页显示「免费版 · 2026 年 11 月额度」。
+  - 真机「测试连接」返回 `连接成功（1028ms）：OK`（智谱直连，手机 5G）。
+  - 真机未缓存句子（人教版七年级 Starter-Unit-1「Conversation two.」）：`[SentenceAI] 翻译发起网络请求` → `[AI-API] 翻译走本地大模型`（820ms），解析 15.6s、意群 3.1s 均走本地大模型并写缓存，界面正常显示译文、「重点词汇」「听力提示」与 Minor Chunks。
+  - 手机端默认值已符合要求且不可写死：接口地址与模型预填智谱地址 + `glm-4-flash`，API Key 默认空；有单测守护（`首次使用填智谱地址与模型，Key 留空且默认不启用`）。
+  - 两个 Windows 脚本的 `--base-url` / `--model` 默认改为智谱地址 + `glm-4-flash`，Key 从 `ZISHU_API_KEY1` → `OFFLINE_AI_API_KEY` → `OPENAI_API_KEY` 依次读取，云端缺 Key 直接报错、本机地址可留空；`--selftest` / `--validate` 复跑通过。
+  - 未完成的验证：真机通过文件选择器导入解析包（MIUI 文件选择器自动化不稳定，已在模拟器验证同一份代码的两处入口）。
+  - 未完成的验证：Android / iOS 真机跑一遍「导入解析包 → 逐句精听」与本地模型翻译的连续性。
+
+## 品牌与图标
+
+- [x] App 名称改为 ShadowEn：Android 由 `android/app/build.gradle.kts` 的 `resValue("string", "app_name", ...)` 提供（prod `ShadowEn` / dev `ShadowEn Dev`），iOS 由 `APP_DISPLAY_NAME`（prod `ShadowEn` / dev `ShadowEn Dev`）与 `Info.plist` 的 `CFBundleName` 提供。包名 / applicationId / bundle id 未改动。**完成时间**: 2026-11-30
+- [x] 启动图标换成「双圆环回波」方案：`mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png`（48~192，保留圆角透明外框）与 `ios/Runner/Assets.xcassets/AppIcon.appiconset` 全部尺寸（20~1024，满幅不透明，原图白色角落填成深色底部）。生成脚本 `build/icon_work/gen_icons.py`（构建目录，不入库）。**完成时间**: 2026-11-30
+
 ## 优先处理
 
 - [ ] 下载队列真机 spike：iOS / Android / macOS 验证卡住超时（默认 60s）后的 `waitingToRetry` 与续传、Range 头、离线挂起、并发 2、cancel 后 `.part` 清理；结果不符合预期时再评估 Dart 侧看门狗。另需验证：同资源多入口并发只产生一条插件任务、杀进程重启后遗留任务被清理。

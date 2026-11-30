@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../services/app_logger.dart';
 
 import '../database/daos/sentence_ai_cache_dao.dart';
@@ -25,6 +26,7 @@ import '../models/sentence_ai_result.dart';
 import '../services/sentence_ai_api_client.dart';
 import '../utils/sense_group_validate.dart';
 import '../utils/text_normalize.dart';
+import 'local_llm_settings_provider.dart';
 
 /// 请求云端 AI 功能但当前用户未登录。
 class AiFeatureAuthRequiredException implements Exception {
@@ -218,7 +220,21 @@ class _PendingSenseGroupStream {
 /// 使用 pending 请求 Map 实现并发去重。
 class SentenceAiNotifier {
   final SentenceAiCacheDao _cacheDao;
-  final SentenceAiApiClient _apiClient;
+
+  /// 每次请求时解析当前 API 客户端。
+  ///
+  /// 界面层可能长期持有本 Notifier（例如精听页在启动时就 `ref.read` 拿到实例），
+  /// 而本地大模型配置是异步读盘、之后才可用的；如果用构造时的客户端快照，
+  /// 就会出现「用户已填好本地接口，页面仍走去云端的登录闸」。
+  final SentenceAiApiClient Function() _resolveApiClient;
+  SentenceAiApiClient get _apiClient => _resolveApiClient();
+
+  /// 是否走「完全本地」大模型链路。
+  ///
+  /// 为 true 时不校验登录态与额度（本地算力不消耗服务端配额），
+  /// 结果照常写入 L1/L2 缓存。同样每次请求时重新求值，理由见 [_resolveApiClient]。
+  final bool Function() _resolveLocalAiEnabled;
+  bool get _localAiEnabled => _resolveLocalAiEnabled();
 
   /// 额度闸：发起 L3 请求前调用。已登录但未解锁（非会员且免费试用用尽）时
   /// 抛 [AiFeatureQuotaExceededException]；会员或仍有试用额度则放行。
@@ -263,6 +279,9 @@ class SentenceAiNotifier {
   SentenceAiNotifier({
     required SentenceAiCacheDao cacheDao,
     required SentenceAiApiClient apiClient,
+    bool localAiEnabled = false,
+    SentenceAiApiClient Function()? apiClientReader,
+    bool Function()? localAiEnabledReader,
     void Function(PremiumFeature feature)? guardFeature,
     void Function(PremiumFeature feature)? onConsumeTrial,
     Future<void> Function(
@@ -275,7 +294,8 @@ class SentenceAiNotifier {
     void Function(PremiumFeature feature)? onBackendQuotaRejected,
     Future<void> Function(PremiumFeature feature)? onApiSucceeded,
   }) : _cacheDao = cacheDao,
-       _apiClient = apiClient,
+       _resolveApiClient = apiClientReader ?? (() => apiClient),
+       _resolveLocalAiEnabled = localAiEnabledReader ?? (() => localAiEnabled),
        _guardFeature = guardFeature,
        _onConsumeTrial = onConsumeTrial,
        _beforeApiRequest = beforeApiRequest,
@@ -331,16 +351,18 @@ class SentenceAiNotifier {
       }
     }
 
-    // L3: 流式 API 调用
-    if (accessToken == null || accessToken.isEmpty) {
-      AppLogger.log('SentenceAI', '翻译 L3 需要登录，未发现 Supabase access token');
-      throw const AiFeatureAuthRequiredException();
+    // L3: 流式 API 调用（本地大模型链路不需要登录态与额度）
+    if (!_localAiEnabled) {
+      if (accessToken == null || accessToken.isEmpty) {
+        AppLogger.log('SentenceAI', '翻译 L3 需要登录，未发现 Supabase access token');
+        throw const AiFeatureAuthRequiredException();
+      }
+      await _beforeApiRequest?.call(
+        PremiumFeature.aiTranslation,
+        respectLocalQuotaReset: respectLocalQuotaReset,
+      );
+      _guardFeature?.call(PremiumFeature.aiTranslation);
     }
-    await _beforeApiRequest?.call(
-      PremiumFeature.aiTranslation,
-      respectLocalQuotaReset: respectLocalQuotaReset,
-    );
-    _guardFeature?.call(PremiumFeature.aiTranslation);
 
     final existing = _pendingTranslations[cacheKey];
     if (existing != null) {
@@ -362,7 +384,7 @@ class SentenceAiNotifier {
         previous: previous,
         next: next,
         targetLanguage: targetLanguage,
-        accessToken: accessToken,
+        accessToken: accessToken ?? '',
       ),
     );
     yield* pending.subscribe();
@@ -441,8 +463,10 @@ class SentenceAiNotifier {
           l2Type,
           jsonEncode({'translation': finalTranslation.translation}),
         );
-        await _onApiSucceeded?.call(PremiumFeature.aiTranslation);
-        _onConsumeTrial?.call(PremiumFeature.aiTranslation);
+        if (!_localAiEnabled) {
+          await _onApiSucceeded?.call(PremiumFeature.aiTranslation);
+          _onConsumeTrial?.call(PremiumFeature.aiTranslation);
+        }
         wroteCache = true;
         AppLogger.log(
           'SentenceAI',
@@ -510,16 +534,18 @@ class SentenceAiNotifier {
       }
     }
 
-    // L3: 流式 API 调用
-    if (accessToken == null || accessToken.isEmpty) {
-      AppLogger.log('SentenceAI', '解析 L3 需要登录，未发现 Supabase access token');
-      throw const AiFeatureAuthRequiredException();
+    // L3: 流式 API 调用（本地大模型链路不需要登录态与额度）
+    if (!_localAiEnabled) {
+      if (accessToken == null || accessToken.isEmpty) {
+        AppLogger.log('SentenceAI', '解析 L3 需要登录，未发现 Supabase access token');
+        throw const AiFeatureAuthRequiredException();
+      }
+      await _beforeApiRequest?.call(
+        PremiumFeature.aiAnalysis,
+        respectLocalQuotaReset: respectLocalQuotaReset,
+      );
+      _guardFeature?.call(PremiumFeature.aiAnalysis);
     }
-    await _beforeApiRequest?.call(
-      PremiumFeature.aiAnalysis,
-      respectLocalQuotaReset: respectLocalQuotaReset,
-    );
-    _guardFeature?.call(PremiumFeature.aiAnalysis);
 
     final existing = _pendingAnalyses[cacheKey];
     if (existing != null) {
@@ -539,7 +565,7 @@ class SentenceAiNotifier {
         l2Type: l2Type,
         text: text,
         targetLanguage: targetLanguage,
-        accessToken: accessToken,
+        accessToken: accessToken ?? '',
       ),
     );
     yield* pending.subscribe();
@@ -611,8 +637,10 @@ class SentenceAiNotifier {
           l2Type,
           jsonEncode(finalAnalysis.toJson()),
         );
-        await _onApiSucceeded?.call(PremiumFeature.aiAnalysis);
-        _onConsumeTrial?.call(PremiumFeature.aiAnalysis);
+        if (!_localAiEnabled) {
+          await _onApiSucceeded?.call(PremiumFeature.aiAnalysis);
+          _onConsumeTrial?.call(PremiumFeature.aiAnalysis);
+        }
         wroteCache = true;
         AppLogger.log(
           'SentenceAI',
@@ -686,16 +714,18 @@ class SentenceAiNotifier {
       }
     }
 
-    // L3: 流式 API 调用
-    if (accessToken == null || accessToken.isEmpty) {
-      AppLogger.log('SenseGroup', 'L3 需要登录，未发现 Supabase access token');
-      throw const AiFeatureAuthRequiredException();
+    // L3: 流式 API 调用（本地大模型链路不需要登录态与额度）
+    if (!_localAiEnabled) {
+      if (accessToken == null || accessToken.isEmpty) {
+        AppLogger.log('SenseGroup', 'L3 需要登录，未发现 Supabase access token');
+        throw const AiFeatureAuthRequiredException();
+      }
+      await _beforeApiRequest?.call(
+        PremiumFeature.aiSenseGroup,
+        respectLocalQuotaReset: respectLocalQuotaReset,
+      );
+      _guardFeature?.call(PremiumFeature.aiSenseGroup);
     }
-    await _beforeApiRequest?.call(
-      PremiumFeature.aiSenseGroup,
-      respectLocalQuotaReset: respectLocalQuotaReset,
-    );
-    _guardFeature?.call(PremiumFeature.aiSenseGroup);
 
     final existing = _pendingSenseGroups[hash];
     if (existing != null) {
@@ -712,7 +742,7 @@ class SentenceAiNotifier {
         pending,
         hash: hash,
         text: text,
-        accessToken: accessToken,
+        accessToken: accessToken ?? '',
       ),
     );
     yield* pending.subscribe();
@@ -784,8 +814,10 @@ class SentenceAiNotifier {
           'sense_groups',
           jsonEncode(finalResult.toJson()),
         );
-        await _onApiSucceeded?.call(PremiumFeature.aiSenseGroup);
-        _onConsumeTrial?.call(PremiumFeature.aiSenseGroup);
+        if (!_localAiEnabled) {
+          await _onApiSucceeded?.call(PremiumFeature.aiSenseGroup);
+          _onConsumeTrial?.call(PremiumFeature.aiSenseGroup);
+        }
         wroteCache = true;
         AppLogger.log(
           'SenseGroup',
@@ -983,6 +1015,12 @@ final sentenceAiNotifierProvider = Provider<SentenceAiNotifier>((ref) {
   return SentenceAiNotifier(
     cacheDao: ref.watch(sentenceAiCacheDaoProvider),
     apiClient: ref.watch(sentenceAiApiClientProvider),
+    // 客户端与本地开关都按「请求时的当前值」注入：界面可能持有本 Notifier 很久，
+    // 不能让它一直用启动那一刻的配置。
+    apiClientReader: () => ref.read(sentenceAiApiClientProvider),
+    // 配置了可用的本地大模型时，翻译/解析/意群绕过登录与额度闸。
+    localAiEnabled: ref.watch(localAiEnabledProvider),
+    localAiEnabledReader: () => ref.read(localAiEnabledProvider),
     // 额度闸：已登录前提下未解锁（非会员且试用用尽）→ 抛配额超限。
     guardFeature: (feature) {
       if (!ref.read(featureAccessProvider(feature))) {

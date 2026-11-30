@@ -13,11 +13,13 @@ import 'package:universal_io/io.dart';
 
 import '../config/api_config.dart';
 import '../features/auth/providers/auth_providers.dart';
+import '../providers/local_llm_settings_provider.dart';
 import '../providers/package_info_provider.dart';
 import 'ai_http_client_adapter.dart';
 import 'app_logger.dart';
 import 'backend_dio.dart';
 import 'dictionary/dictionary_source.dart';
+import 'local_llm_client.dart';
 import 'ndjson_object_stream.dart';
 import 'ndjson_stream.dart';
 import 'supabase_token_coordinator.dart';
@@ -108,14 +110,19 @@ class SentenceAiApiClient {
   final Dio _dio;
   final void Function(String message) _streamLogPrint;
 
+  /// 非空时翻译/解析/意群改走用户自建的 OpenAI 兼容接口（完全本地，无需登录）。
+  final LocalLlmClient? _localClient;
+
   /// [appVersion] 随请求以 `x-app-version` 上报（版本灰度预留），可为 null。
   /// 平台与渠道标识会随请求携带，后端据此按组合决定是否限额。
+  /// [localClient] 传入即启用本地链路，云端登录态与额度闸都不再参与。
   SentenceAiApiClient({
     required String baseUrl,
     String? appVersion,
     SupabaseTokenCoordinator? tokenCoordinator,
     RuntimeEndpointRouter? endpointRouter,
     bool http2Enabled = aiHttp2EnabledByDefault,
+    LocalLlmClient? localClient,
     void Function(String message)? streamLogPrint,
   }) : _dio = createAuthenticatedBackendDio(
          tokenCoordinator: tokenCoordinator,
@@ -128,6 +135,7 @@ class SentenceAiApiClient {
          receiveTimeout: const Duration(seconds: 30),
          apiLogTag: 'AI-API',
        ),
+       _localClient = localClient,
        _streamLogPrint =
            streamLogPrint ?? ((message) => AppLogger.log('AI-API', message)) {
     configureAiHttpClientAdapter(
@@ -141,7 +149,8 @@ class SentenceAiApiClient {
   SentenceAiApiClient.withDio(
     this._dio, {
     void Function(String message)? streamLogPrint,
-  }) : _streamLogPrint =
+  }) : _localClient = null,
+       _streamLogPrint =
            streamLogPrint ?? ((message) => AppLogger.log('AI-API', message));
 
   /// 请求公共 headers（仅测试用，验证平台/版本标识已随请求携带）。
@@ -166,6 +175,23 @@ class SentenceAiApiClient {
     String? targetLanguage,
     CancelToken? cancelToken,
   }) async* {
+    final localClient = _localClient;
+    if (localClient != null) {
+      _streamLogPrint('翻译走本地大模型 字数=${text.length}');
+      final translation = await localClient.translate(
+        text,
+        previousText: previousText,
+        nextText: nextText,
+        targetLanguage: targetLanguage,
+        cancelToken: cancelToken,
+      );
+      yield SentenceTranslationStreamFrame(
+        translation: translation,
+        isFinal: true,
+      );
+      return;
+    }
+
     final response = await _dio.post<ResponseBody>(
       '/api/v1/stream/translate',
       data: {
@@ -242,6 +268,18 @@ class SentenceAiApiClient {
     String? targetLanguage,
     CancelToken? cancelToken,
   }) async* {
+    final localClient = _localClient;
+    if (localClient != null) {
+      _streamLogPrint('解析走本地大模型 字数=${text.length}');
+      final analysis = await localClient.analyze(
+        text,
+        targetLanguage: targetLanguage,
+        cancelToken: cancelToken,
+      );
+      yield SentenceAnalysisStreamFrame(analysis: analysis, isFinal: true);
+      return;
+    }
+
     final response = await _dio.post<ResponseBody>(
       '/api/v1/stream/analyze',
       data: {
@@ -483,6 +521,17 @@ class SentenceAiApiClient {
     required String accessToken,
     CancelToken? cancelToken,
   }) async* {
+    final localClient = _localClient;
+    if (localClient != null) {
+      _streamLogPrint('意群走本地大模型 字数=${text.length}');
+      final result = await localClient.senseGroups(
+        text,
+        cancelToken: cancelToken,
+      );
+      yield SenseGroupsStreamFrame(result: result, isFinal: true);
+      return;
+    }
+
     final response = await _dio.post<ResponseBody>(
       '/api/v1/stream/sense-groups',
       data: {'text': text},
@@ -658,13 +707,25 @@ class SentenceAiApiClient {
 }
 
 /// AI API 客户端单例 Provider
+///
+/// 用户配置了可用的本地大模型时（[localLlmSettingsProvider]），客户端改走
+/// 自建的 OpenAI 兼容接口，翻译/解析/意群无需登录即可使用。
 @Riverpod(keepAlive: true)
 SentenceAiApiClient sentenceAiApiClient(Ref ref) {
+  final localSettings = ref.watch(localLlmSettingsProvider).value;
+  final localClient = localSettings != null && localSettings.isUsable
+      ? LocalLlmClient(
+          baseUrl: localSettings.baseUrl,
+          model: localSettings.model,
+          apiKey: localSettings.apiKey,
+        )
+      : null;
   final client = SentenceAiApiClient(
     baseUrl: apiBaseUrl,
     endpointRouter: runtimeEndpointRouter,
     appVersion: readAppVersion(ref),
     tokenCoordinator: ref.read(supabaseTokenCoordinatorProvider),
+    localClient: localClient,
   );
   ref.onDispose(client.dispose);
   return client;

@@ -37,6 +37,7 @@ import '../../models/word_highlight_binding.dart';
 import '../../providers/audio_engine/audio_engine_provider.dart';
 import '../../providers/audio_sentences_provider.dart';
 import '../../providers/learning_settings_provider.dart';
+import '../../providers/local_llm_settings_provider.dart';
 import '../../providers/sentence_ai_prewarm.dart';
 import '../../providers/sentence_ai_provider.dart';
 import '../../providers/settings_provider.dart';
@@ -420,13 +421,16 @@ class _SentenceExplanationViewState
         return;
       }
       final features = _autoShowFeatures(ref.read(learningSettingsProvider));
+      // 本地大模型链路不需要登录态，未登录也应触发后台预热。
+      final localAiEnabled = ref.read(localAiEnabledProvider);
       final accessToken = ref.read(supabaseSessionProvider).value?.accessToken;
       final skipReason = features.isEmpty
           ? 'allSettingsDisabled'
-          : (accessToken == null || accessToken.isEmpty)
+          : (!localAiEnabled && (accessToken == null || accessToken.isEmpty))
           ? 'missingAuth'
           : null;
-      if (skipReason != null || accessToken == null) {
+      if (skipReason != null ||
+          (!localAiEnabled && (accessToken == null || accessToken.isEmpty))) {
         AppLogger.log(
           'SentenceAiPrewarm',
           '跳过预热 source=${_diagnosticSource ?? 'unknown'} '
@@ -451,7 +455,7 @@ class _SentenceExplanationViewState
               ],
               features: features,
               targetLanguage: nativeLanguage,
-              accessToken: accessToken,
+              accessToken: accessToken ?? '',
               source: _diagnosticSource ?? 'unknown',
             ),
       );
@@ -1173,17 +1177,18 @@ class _SentenceExplanationViewState
         ? ai?.getCachedAnalysis(_text, targetLanguage: nativeLanguage)
         : null;
     final accessToken = ref.watch(supabaseSessionProvider).value?.accessToken;
-    // 讲解视图自包含：是否自动请求只由认证状态和用户 AI 设置决定，
+    // 讲解视图自包含：是否自动请求只由认证状态（或本地大模型配置）和用户 AI 设置决定，
     // 宿主无需额外传入“启用自动加载”的开关。
+    final localAiEnabled = ref.watch(localAiEnabledProvider);
     final shouldAutoLoadSentenceAi =
-        accessToken != null && accessToken.isNotEmpty;
+        localAiEnabled || (accessToken != null && accessToken.isNotEmpty);
     final willStartAutoLoad =
         shouldAutoLoadSentenceAi &&
         (autoShowAiAnalysis ||
             autoShowAiSenseGroups ||
             (autoShowAiTranslation && translationContextReady));
     _logAutoLoadDecision(
-      hasAccessToken: accessToken != null && accessToken.isNotEmpty,
+      hasAccessToken: shouldAutoLoadSentenceAi,
       autoShowAiTranslation: autoShowAiTranslation,
       autoShowAiAnalysis: autoShowAiAnalysis,
       autoShowAiSenseGroups: autoShowAiSenseGroups,

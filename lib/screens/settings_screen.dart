@@ -23,6 +23,7 @@ import '../l10n/app_localizations.dart';
 import '../models/app_update_info.dart';
 import '../providers/app_update_provider.dart';
 import '../providers/developer_options_provider.dart';
+import '../providers/local_llm_settings_provider.dart';
 import '../providers/offline_asr_settings_provider.dart';
 import '../providers/tts/tts_settings_provider.dart';
 import '../services/tts/tts_engine.dart';
@@ -65,6 +66,7 @@ import '../theme/app_theme.dart';
 import '../providers/dictionary/dictionary_registry.dart';
 import '../providers/dictionary/visible_sources_provider.dart';
 import '../widgets/dictionary/dict_source_presentation.dart';
+import 'ai_model_settings_screen.dart';
 import 'asr_settings_screen.dart';
 import 'dictionary_settings_screen.dart';
 import 'display_settings_screen.dart';
@@ -366,6 +368,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context,
       title: l10n.learningSection,
       children: [
+        // AI 模型设置：本地大模型地址/模型名与离线解析包导入入口。
+        // 本地链路不需要登录，配置后翻译/解析/意群直接可用。
+        ListTile(
+          leading: const Icon(Icons.smart_toy_outlined),
+          title: const Text('AI 模型（本地）'),
+          subtitle: Text(
+            ref.watch(localAiEnabledProvider)
+                ? '已启用：${ref.watch(localLlmSettingsProvider).value?.model ?? ''}'
+                : '未配置 · 支持导入离线解析包',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AiModelSettingsScreen(),
+            ),
+          ),
+        ),
         ListTile(
           leading: _settingsSvgIcon('assets/icon/bell.svg'),
           title: Text(l10n.reminderSettings),
@@ -1398,9 +1417,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: Text(l10n.displaySettings),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const DisplaySettingsScreen(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const DisplaySettingsScreen()),
       ),
     );
   }

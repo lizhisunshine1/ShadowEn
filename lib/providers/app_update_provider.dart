@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config/build_config.dart';
 import '../features/subscription/services/revenuecat_purchase_service.dart'
     show purchaseServiceProvider;
 import '../models/app_update_info.dart';
@@ -69,6 +70,8 @@ class AppUpdate extends _$AppUpdate {
   /// 避免设置页 spinner 闪烁；所有异常静默回退为 [AppUpdateResult.none]。
   /// 手动检查进行中时让位，结果不覆盖手动检查的 state。
   Future<void> checkInBackground() async {
+    // 本机自用版本关闭升级提示：不请求远端版本，state 保持初始态（不会弹窗）。
+    if (!enableAppUpdatePrompt) return;
     if (_backgroundChecking) {
       AppLogger.log(_logTag, 'checkInBackground skipped: already running');
       return;
@@ -127,6 +130,10 @@ class AppUpdate extends _$AppUpdate {
   /// 返回检查结果，不更新 provider state，
   /// 避免 MainShell listener 重复弹窗。
   Future<AppUpdateResult> manualCheck() async {
+    // 升级提示已关闭时，手动检查也直接返回「无更新」，不触网。
+    if (!enableAppUpdatePrompt) {
+      return const AppUpdateResult(type: AppUpdateType.none);
+    }
     AppLogger.log(_logTag, 'manualCheck start');
     state = const AppUpdateChecking();
 

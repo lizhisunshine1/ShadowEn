@@ -30,6 +30,7 @@ import '../providers/learning_progress_provider.dart';
 import '../providers/learning_settings_provider.dart';
 import '../providers/learning_session/blind_listen_player_provider.dart';
 import '../providers/learning_session/learning_session_provider.dart';
+import '../providers/local_llm_settings_provider.dart';
 import '../providers/media_engine/media_engine_provider.dart';
 import '../providers/media_engine/media_sense_group_range_playback.dart';
 import '../providers/listening_practice/listening_practice_provider.dart';
@@ -756,10 +757,11 @@ class _BlindListenPlayerScreenState
               onSentenceBookmarkToggle: (sentence) => ref
                   .read(blindListenPlayerProvider.notifier)
                   .toggleBookmark(widget.audioItemId, sentence),
-              // 显示字幕时，收藏句原文下方附弱化译文；未登录不显示。
+              // 显示字幕时，收藏句原文下方附弱化译文；未登录不显示（本地大模型可用时照常显示）。
               sentenceSecondaryTextBuilder:
                   playerState.displayMode == BlindListenDisplayMode.showAll &&
-                      ref.watch(isAuthenticatedProvider)
+                      (ref.watch(isAuthenticatedProvider) ||
+                          ref.watch(localAiEnabledProvider))
                   ? bookmarkedSentenceTranslationBuilder(
                       theme: theme,
                       audioItemId: widget.audioItemId,
