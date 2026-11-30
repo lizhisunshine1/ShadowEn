@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:echo_loop/widgets/common/svg_action_icon.dart';
 
+import '../features/audio_import/ai_package_file.dart';
 import '../features/audio_import/audio_import_models.dart';
 import '../features/audio_import/audio_import_provider.dart';
 import '../features/audio_import/subtitle_pairing.dart';
@@ -15,6 +18,7 @@ import '../features/baidu_netdisk/providers/baidu_netdisk_providers.dart';
 import '../features/remote_config/remote_config.dart';
 import '../features/remote_config/remote_config_providers.dart';
 import '../l10n/app_localizations.dart';
+import '../services/app_logger.dart';
 import '../services/offline_ai_package_importer.dart';
 import '../services/offline_ai_package_picker.dart';
 import '../theme/app_theme.dart';
@@ -932,6 +936,9 @@ class _BaiduNetdiskPanel extends ConsumerStatefulWidget {
 }
 
 class _BaiduNetdiskPanelState extends ConsumerState<_BaiduNetdiskPanel> {
+  /// 正在导入解析包（文件很小，直接在面板里下载并写缓存，不进下载队列）。
+  bool _importingAiPackages = false;
+
   @override
   void initState() {
     super.initState();
@@ -939,6 +946,52 @@ class _BaiduNetdiskPanelState extends ConsumerState<_BaiduNetdiskPanel> {
       () =>
           ref.read(baiduNetdiskImportControllerProvider.notifier).loadInitial(),
     );
+  }
+
+  /// 下载选中的解析包并写入本地 AI 缓存，结果以提示条展示。
+  Future<void> _importAiPackages(List<CloudDriveEntry> entries) async {
+    if (_importingAiPackages) return;
+    setState(() => _importingAiPackages = true);
+    final messenger = ScaffoldMessenger.of(context);
+    var sentences = 0;
+    var analysis = 0;
+    var translation = 0;
+    var senseGroups = 0;
+    final failed = <String>[];
+    try {
+      final links = await ref.read(baiduImportLinkFetcherProvider)(entries);
+      final service = ref.read(baiduNetdiskImportServiceProvider);
+      for (final entry in entries) {
+        try {
+          final result = await service.importAiPackage(
+            entry: entry,
+            downloadLinks: links,
+          );
+          sentences += result.totalEntries;
+          analysis += result.analysisCount;
+          translation += result.translationCount;
+          senseGroups += result.senseGroupCount;
+        } on Object catch (error) {
+          failed.add(entry.name);
+          AppLogger.log(
+            'BaiduNetdiskImport',
+            '解析包导入失败 "${entry.name}": $error',
+          );
+        }
+      }
+    } on Object catch (error) {
+      AppLogger.log('BaiduNetdiskImport', '解析包取下载链接失败: $error');
+      failed.addAll(entries.map((entry) => entry.name));
+    } finally {
+      if (mounted) setState(() => _importingAiPackages = false);
+    }
+    final summary = failed.isEmpty
+        ? '解析包导入完成：共 $sentences 句（解析 $analysis、'
+              '翻译 $translation、意群 $senseGroups）'
+        : '解析包 ${failed.length} 个失败：${failed.join('、')}';
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(summary)));
   }
 
   @override
@@ -955,6 +1008,7 @@ class _BaiduNetdiskPanelState extends ConsumerState<_BaiduNetdiskPanel> {
     final plan = planBaiduImport(
       selectedAudios: state.selectedAudioEntries,
       selectedSubtitles: state.selectedSubtitleEntries,
+      selectedAiPackages: state.selectedAiPackageEntries,
       importedAudios: [
         for (final entry in state.entries)
           if (_isImportableAudio(entry) && importedFsIds.contains(entry.fsId))
@@ -1002,12 +1056,17 @@ class _BaiduNetdiskPanelState extends ConsumerState<_BaiduNetdiskPanel> {
                   onOpenDirectory: controller.loadDirectory,
                   onToggle: controller.toggleEntry,
                   onImport: () {
+                    final aiPackages = plan.aiPackageEntries;
                     controller.clearSelection();
                     tasksController.enqueue(
                       audioEntries: plan.audioEntries,
                       subtitleEntries: plan.subtitleEntries,
                       collectionId: widget.collectionId,
                     );
+                    // 解析包只是写缓存，不需要进下载队列，避免占用音频下载并发。
+                    if (aiPackages.isNotEmpty) {
+                      unawaited(_importAiPackages(aiPackages));
+                    }
                   },
                   onCancelTask: tasksController.cancel,
                   onRetryTask: tasksController.retry,
@@ -1200,20 +1259,29 @@ class _BaiduFileBrowserState extends State<_BaiduFileBrowser> {
         SizedBox(
           width: double.infinity,
           child: FilledButton(
-            onPressed: plan.audioEntries.isEmpty ? null : widget.onImport,
-            child: Text(
-              plan.audioEntries.isEmpty
-                  ? l10n.importAudioShort
-                  : l10n.importAudioAndSubtitleCount(
-                      plan.audioEntries.length,
-                      plan.subtitleByAudio.length,
-                    ),
-            ),
+            onPressed:
+                plan.audioEntries.isEmpty && plan.aiPackageEntries.isEmpty
+                ? null
+                : widget.onImport,
+            child: Text(_baiduImportButtonLabel(l10n, plan)),
           ),
         ),
       ],
     );
   }
+}
+
+/// 导入按钮文案：音频（含配对字幕）与解析包各自计数，只有解析包时单独提示。
+String _baiduImportButtonLabel(AppLocalizations l10n, BaiduImportPlan plan) {
+  final labels = <String>[
+    if (plan.audioEntries.isNotEmpty)
+      l10n.importAudioAndSubtitleCount(
+        plan.audioEntries.length,
+        plan.subtitleByAudio.length,
+      ),
+    if (plan.aiPackageEntries.isNotEmpty) '解析包 ${plan.aiPackageEntries.length}',
+  ];
+  return labels.isEmpty ? l10n.importAudioShort : labels.join(' ＋ ');
 }
 
 /// 目录行的导入展示状态，由下载任务与音频库派生。
@@ -1318,7 +1386,8 @@ class _BaiduFileTile extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isAudio = _isImportableAudio(entry);
     final isSubtitle = _isImportableSubtitle(entry);
-    final isSelectableFile = isAudio || isSubtitle;
+    final isAiPackage = isOfflineAiPackageName(entry.name);
+    final isSelectableFile = isAudio || isSubtitle || isAiPackage;
     final isUnsupportedFile = !entry.isDirectory && !isSelectableFile;
     // 已导入的素材仍可勾选，用于加入其他合集或补挂字幕。
     // 本次会话已导入的不可再选；资源库中之前导入的仍可选（加入其他合集或补挂字幕）。
@@ -1331,7 +1400,9 @@ class _BaiduFileTile extends StatelessWidget {
     final speed = status == _BaiduRowStatus.downloading
         ? task?.speedBytesPerSecond
         : null;
-    final baseSubtitle = _entrySubtitle(entry);
+    final baseSubtitle = isAiPackage
+        ? ['解析包', ?_entrySubtitle(entry)].join(' · ')
+        : _entrySubtitle(entry);
     final subtitleText = isFailed
         ? l10n.baiduNetdiskImportFailed
         : _withSpeed(baseSubtitle, speed);
@@ -1348,6 +1419,8 @@ class _BaiduFileTile extends StatelessWidget {
             ? Icons.graphic_eq
             : isSubtitle
             ? Icons.subtitles_outlined
+            : isAiPackage
+            ? Icons.data_object
             : Icons.insert_drive_file_outlined,
         color: iconColor,
       ),

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../services/app_logger.dart';
+import '../../audio_import/ai_package_file.dart';
 import '../../audio_import/subtitle_pairing.dart';
 import '../data/baidu_credential_repository.dart';
 import '../data/baidu_netdisk_api.dart';
@@ -101,6 +102,14 @@ class BaiduNetdiskImportState {
     return entries
         .where((entry) => selectedFsIds.contains(entry.fsId))
         .where(_isImportableSubtitle)
+        .toList(growable: false);
+  }
+
+  /// 已选择的解析包条目（脚本产出的 `*_ai_package.json`）。
+  List<CloudDriveEntry> get selectedAiPackageEntries {
+    return entries
+        .where((entry) => selectedFsIds.contains(entry.fsId))
+        .where(_isImportableAiPackage)
         .toList(growable: false);
   }
 
@@ -459,8 +468,15 @@ bool _isImportableSubtitle(CloudDriveEntry entry) {
       subtitleImportExtensions.contains(entry.extension);
 }
 
+/// 脚本产出的解析包：与音频、字幕一起选中，导入时直接写本地 AI 缓存。
+bool _isImportableAiPackage(CloudDriveEntry entry) {
+  return !entry.isDirectory && isOfflineAiPackageName(entry.name);
+}
+
 bool _isSelectableImportEntry(CloudDriveEntry entry) {
-  return _isImportableAudio(entry) || _isImportableSubtitle(entry);
+  return _isImportableAudio(entry) ||
+      _isImportableSubtitle(entry) ||
+      _isImportableAiPackage(entry);
 }
 
 const _sentinel = Object();

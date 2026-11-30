@@ -194,6 +194,20 @@ void main() {
       isDirectory: false,
       size: 4096,
     );
+    const aiPackage = CloudDriveEntry(
+      fsId: 7,
+      name: 'lesson_ai_package.json',
+      path: '/lesson_ai_package.json',
+      isDirectory: false,
+      size: 512,
+    );
+    const plainJson = CloudDriveEntry(
+      fsId: 8,
+      name: 'config.json',
+      path: '/config.json',
+      isDirectory: false,
+      size: 128,
+    );
 
     setUp(() {
       credentialRepository = _FakeCredentialRepository('access-token');
@@ -372,6 +386,22 @@ void main() {
         video,
       ]);
       expect(controller.state.selectedSubtitleEntries, [subtitle]);
+    });
+
+    test('解析包可选，其它 JSON 仍不可选', () async {
+      api.entries = const [aiPackage, plainJson, audio];
+      await controller.loadInitial();
+
+      controller.toggleEntry(plainJson);
+      expect(controller.state.selectedFsIds, isEmpty);
+
+      controller.toggleEntry(aiPackage);
+      expect(controller.state.selectedFsIds, {aiPackage.fsId});
+      expect(controller.state.selectedAiPackageEntries, [aiPackage]);
+      expect(controller.state.selectedAudioEntries, isEmpty);
+
+      controller.toggleSelectAll();
+      expect(controller.state.selectedFsIds, {aiPackage.fsId, audio.fsId});
     });
 
     test('全选只切换当前目录内可导入的素材和字幕', () async {

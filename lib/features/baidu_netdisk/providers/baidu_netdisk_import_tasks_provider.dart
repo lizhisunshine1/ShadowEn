@@ -298,13 +298,15 @@ Map<int, CloudDriveEntry> pairBaiduSubtitles({
   return result;
 }
 
-/// 一次导入的计划：哪些音频入队、哪些字幕配对上、哪些字幕没有配对。
+/// 一次导入的计划：哪些音频入队、哪些字幕配对上、哪些解析包直接写缓存、
+/// 哪些字幕没有配对。
 class BaiduImportPlan {
   const BaiduImportPlan({
     required this.audioEntries,
     required this.subtitleEntries,
     required this.subtitleByAudio,
     required this.unmatchedSubtitleFsIds,
+    this.aiPackageEntries = const <CloudDriveEntry>[],
   });
 
   /// 需要入队的音频：本次选中的，加上与选中字幕配对的已导入音频。
@@ -318,6 +320,9 @@ class BaiduImportPlan {
 
   /// 已选中但没有同名音频（本次选中或已导入）的字幕 fs_id。
   final Set<int> unmatchedSubtitleFsIds;
+
+  /// 本次选中的解析包：不需要配对，导入时直接写逐句 AI 缓存。
+  final List<CloudDriveEntry> aiPackageEntries;
 }
 
 /// 计算导入计划。字幕可以匹配“本次选中的音频”，也可以匹配“当前目录中已导入的音频”。
@@ -327,6 +332,7 @@ BaiduImportPlan planBaiduImport({
   required List<CloudDriveEntry> selectedAudios,
   required List<CloudDriveEntry> selectedSubtitles,
   required List<CloudDriveEntry> importedAudios,
+  List<CloudDriveEntry> selectedAiPackages = const <CloudDriveEntry>[],
 }) {
   final selectedFsIds = {for (final audio in selectedAudios) audio.fsId};
   final candidates = [
@@ -355,6 +361,7 @@ BaiduImportPlan planBaiduImport({
       for (final subtitle in selectedSubtitles)
         if (!pairedSubtitleFsIds.contains(subtitle.fsId)) subtitle.fsId,
     },
+    aiPackageEntries: selectedAiPackages,
   );
 }
 

@@ -25,6 +25,7 @@ import 'package:echo_loop/providers/audio_library_provider.dart';
 import 'package:echo_loop/models/collection.dart';
 import 'package:echo_loop/providers/collection_provider.dart';
 import 'package:echo_loop/providers/settings_provider.dart';
+import 'package:echo_loop/services/offline_ai_package_importer.dart';
 import 'package:echo_loop/widgets/import_audio_selection_list.dart';
 import 'package:echo_loop/widgets/import_audio_sheet.dart';
 import 'package:flutter/foundation.dart'
@@ -318,6 +319,57 @@ class _FakeClock {
 
   void advance(Duration duration) {
     now = now.add(duration);
+  }
+}
+
+/// 只记录解析包导入请求的百度导入服务替身。
+class _CapturingBaiduImportService implements BaiduNetdiskImportService {
+  final List<int> importedPackageFsIds = <int>[];
+
+  @override
+  Future<Map<int, BaiduDownloadLink>> fetchDownloadLinks({
+    required List<CloudDriveEntry> entries,
+  }) async {
+    return {
+      for (final entry in entries)
+        entry.fsId: BaiduDownloadLink(
+          fsId: entry.fsId,
+          dlink: 'https://d.pcs.baidu.com/file/${entry.fsId}',
+        ),
+    };
+  }
+
+  @override
+  Future<OfflineAiPackageImportResult> importAiPackage({
+    required CloudDriveEntry entry,
+    required Map<int, BaiduDownloadLink> downloadLinks,
+    CancelToken? cancelToken,
+  }) async {
+    importedPackageFsIds.add(entry.fsId);
+    return const OfflineAiPackageImportResult(
+      totalEntries: 3,
+      translationCount: 3,
+      analysisCount: 3,
+      senseGroupCount: 3,
+      skippedCount: 0,
+      warnings: <String>[],
+    );
+  }
+
+  @override
+  Future<AudioItem> importAudio({
+    required CloudDriveEntry entry,
+    CloudDriveEntry? subtitleEntry,
+    required AudioLibrary audioLibrary,
+    required AudioLibraryState Function() readAudioLibraryState,
+    CollectionList? collectionList,
+    CollectionState? Function()? readCollectionState,
+    String? collectionId,
+    required Map<int, BaiduDownloadLink> downloadLinks,
+    CancelToken? cancelToken,
+    BaiduNetdiskImportProgressCallback? onProgress,
+  }) {
+    throw UnimplementedError();
   }
 }
 
@@ -909,6 +961,71 @@ void main() {
       find.widgetWithText(FilledButton, '导入（3 个素材，1 个字幕）'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('百度网盘可勾选解析包，导入时直接写入 AI 缓存', (tester) async {
+    final api = _StaticBaiduNetdiskApi({
+      '/': [
+        const CloudDriveEntry(
+          fsId: 2,
+          name: 'lesson.mp3',
+          path: '/lesson.mp3',
+          isDirectory: false,
+          size: 1536,
+        ),
+        const CloudDriveEntry(
+          fsId: 3,
+          name: 'lesson.srt',
+          path: '/lesson.srt',
+          isDirectory: false,
+          size: 256,
+        ),
+        const CloudDriveEntry(
+          fsId: 7,
+          name: 'lesson_ai_package.json',
+          path: '/lesson_ai_package.json',
+          isDirectory: false,
+          size: 512,
+        ),
+      ],
+    });
+    final service = _CapturingBaiduImportService();
+    await tester.pumpWidget(
+      _buildApp(
+        locale: const Locale('zh'),
+        overrides: dedupeOverrides([
+          baiduCredentialRepositoryProvider.overrideWithValue(
+            _TokenCredentialRepository(),
+          ),
+          baiduNetdiskApiProvider.overrideWithValue(api),
+          baiduNetdiskImportServiceProvider.overrideWithValue(service),
+        ]),
+      ),
+    );
+    await tester.tap(find.text('Open Import'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('从网盘导入'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('百度网盘'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('lesson_ai_package.json'), findsOneWidget);
+    expect(find.text('解析包 · 512 B'), findsOneWidget);
+
+    await tester.tap(find.text('lesson_ai_package.json'));
+    await _pumpFrames(tester);
+
+    final importButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, '解析包 1'),
+    );
+    expect(importButton.onPressed, isNotNull);
+
+    await tester.tap(find.widgetWithText(FilledButton, '解析包 1'));
+    await _pumpFrames(tester);
+    await _pumpFrames(tester);
+
+    expect(service.importedPackageFsIds, [7]);
+    expect(find.text('解析包导入完成：共 3 句（解析 3、翻译 3、意群 3）'), findsOneWidget);
   });
 
   testWidgets('百度网盘选中音频导入后关闭弹窗，再次打开仍显示下载状态', (tester) async {

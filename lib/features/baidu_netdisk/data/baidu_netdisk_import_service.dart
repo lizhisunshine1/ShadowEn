@@ -1,6 +1,8 @@
 /// 百度网盘音频导入服务。
 library;
 
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 import 'package:universal_io/io.dart';
@@ -9,6 +11,7 @@ import '../../../models/audio_item.dart';
 import '../../../providers/audio_library_provider.dart';
 import '../../../providers/collection_provider.dart';
 import '../../../services/app_logger.dart';
+import '../../../services/offline_ai_package_importer.dart';
 import '../../../utils/app_data_dir.dart';
 import '../../../utils/transcript_picker.dart';
 import '../../audio_import/audio_import_cancel.dart';
@@ -34,6 +37,13 @@ typedef BaiduNetdiskSubtitleImporter = Future<void> Function(
   required String ext,
 });
 
+/// 百度网盘解析包（`*_ai_package.json`）写入本地 AI 缓存的回调。
+///
+/// 与「导入解析 JSON」入口共用 [OfflineAiPackageImporter]，保证缓存键规则一致。
+typedef BaiduAiPackageImporter = Future<OfflineAiPackageImportResult> Function(
+  String jsonText,
+);
+
 /// 百度网盘音频导入服务抽象。
 abstract interface class BaiduNetdiskImportService {
   /// 一次性获取一批文件的下载 dlink。dlink 有效期约 8 小时，入队时取好即可，
@@ -42,6 +52,15 @@ abstract interface class BaiduNetdiskImportService {
   /// 返回的 map 不含百度未给出链接的文件；由 [importAudio] 处理缺失。
   Future<Map<int, BaiduDownloadLink>> fetchDownloadLinks({
     required List<CloudDriveEntry> entries,
+  });
+
+  /// 下载一个脚本产出的解析包并写入本地 AI 缓存。
+  ///
+  /// 只影响逐句翻译 / 解析 / 意群的缓存，不新增素材；失败以异常表达。
+  Future<OfflineAiPackageImportResult> importAiPackage({
+    required CloudDriveEntry entry,
+    required Map<int, BaiduDownloadLink> downloadLinks,
+    CancelToken? cancelToken,
   });
 
   /// 导入单个百度网盘音频文件；提供 [subtitleEntry] 时同批下载并挂载字幕。
@@ -75,12 +94,14 @@ class DefaultBaiduNetdiskImportService implements BaiduNetdiskImportService {
     AudioFinalizationService? finalizationService,
     AudioRegistrationService? registrationService,
     BaiduNetdiskSubtitleImporter? subtitleImporter,
+    BaiduAiPackageImporter? aiPackageImporter,
   }) : _credentialRepository = credentialRepository,
        _api = api,
        _resolveDataDir = resolveDataDir ?? getAppDataDirectory,
        _finalizationService = finalizationService ?? AudioFinalizationService(),
        _registrationService = registrationService ?? AudioRegistrationService(),
-       _subtitleImporter = subtitleImporter;
+       _subtitleImporter = subtitleImporter,
+       _aiPackageImporter = aiPackageImporter;
 
   final BaiduCredentialRepository _credentialRepository;
   final BaiduNetdiskApi _api;
@@ -88,6 +109,7 @@ class DefaultBaiduNetdiskImportService implements BaiduNetdiskImportService {
   final AudioFinalizationService _finalizationService;
   final AudioRegistrationService _registrationService;
   final BaiduNetdiskSubtitleImporter? _subtitleImporter;
+  final BaiduAiPackageImporter? _aiPackageImporter;
 
   @override
   Future<Map<int, BaiduDownloadLink>> fetchDownloadLinks({
@@ -98,6 +120,48 @@ class DefaultBaiduNetdiskImportService implements BaiduNetdiskImportService {
       accessToken: accessToken,
       fsIds: [for (final entry in entries) entry.fsId],
     );
+  }
+
+  @override
+  Future<OfflineAiPackageImportResult> importAiPackage({
+    required CloudDriveEntry entry,
+    required Map<int, BaiduDownloadLink> downloadLinks,
+    CancelToken? cancelToken,
+  }) async {
+    final importer = _aiPackageImporter;
+    if (importer == null) {
+      throw StateError('AI package importer is not configured.');
+    }
+    final accessToken = await _requireAccessToken();
+    final dataDir = await _resolveDataDir();
+    final savePath = _temporaryPath(dataDir, entry);
+    try {
+      await File(savePath).parent.create(recursive: true);
+      await _downloadWithLink(
+        accessToken: accessToken,
+        entry: entry,
+        link: _linkFor(downloadLinks, entry),
+        savePath: savePath,
+        cancelToken: cancelToken,
+        onProgress: null,
+      );
+      cancelToken?.throwIfCanceled();
+      final text = utf8.decode(
+        await File(savePath).readAsBytes(),
+        allowMalformed: true,
+      );
+      final result = await importer(text);
+      AppLogger.log(
+        'BaiduNetdiskImport',
+        '解析包导入完成 "${entry.name}"：'
+            '共 ${result.totalEntries} 句，解析 ${result.analysisCount}、'
+            '翻译 ${result.translationCount}、'
+            '意群 ${result.senseGroupCount}，跳过 ${result.skippedCount}',
+      );
+      return result;
+    } finally {
+      await _deleteIfExists(File(savePath));
+    }
   }
 
   @override

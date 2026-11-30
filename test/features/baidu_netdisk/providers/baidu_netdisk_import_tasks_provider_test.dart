@@ -533,5 +533,18 @@ void main() {
 
       expect(plan.unmatchedSubtitleFsIds, {2});
     });
+
+    test('选中的解析包原样进入计划，不参与字幕配对', () {
+      final plan = planBaiduImport(
+        selectedAudios: [_audio(1, name: 'a.mp3')],
+        selectedSubtitles: [_subtitle(2, name: 'a.srt')],
+        importedAudios: const [],
+        selectedAiPackages: [_subtitle(3, name: 'a_ai_package.json')],
+      );
+
+      expect(plan.aiPackageEntries.map((e) => e.fsId), [3]);
+      expect(plan.subtitleByAudio[1]!.fsId, 2);
+      expect(plan.unmatchedSubtitleFsIds, isEmpty);
+    });
   });
 }

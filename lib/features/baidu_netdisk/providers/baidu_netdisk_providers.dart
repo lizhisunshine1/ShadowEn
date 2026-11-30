@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../providers/package_info_provider.dart';
 import '../../../providers/download_provider.dart';
+import '../../../services/offline_ai_package_importer.dart';
 import '../../../utils/transcript_picker.dart';
 import '../data/baidu_credential_repository.dart';
 import '../data/baidu_credential_store.dart';
@@ -54,5 +55,8 @@ final baiduNetdiskImportServiceProvider = Provider<BaiduNetdiskImportService>((
     api: ref.watch(baiduNetdiskApiProvider),
     subtitleImporter: (item, {required text, required ext}) =>
         importLocalSubtitleWithRef(ref, item, text: text, ext: ext),
+    // 与「导入解析 JSON」入口共用同一个导入器，缓存键规则只需维护一处。
+    aiPackageImporter: (jsonText) =>
+        ref.read(offlineAiPackageImporterProvider).importJsonText(jsonText),
   );
 });

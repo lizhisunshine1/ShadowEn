@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -14,6 +15,7 @@ import 'package:echo_loop/features/baidu_netdisk/models/baidu_account_profile.da
 import 'package:echo_loop/features/baidu_netdisk/models/cloud_drive_models.dart';
 import 'package:echo_loop/models/audio_item.dart';
 import 'package:echo_loop/providers/audio_library_provider.dart';
+import 'package:echo_loop/services/offline_ai_package_importer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -238,6 +240,13 @@ void main() {
       isDirectory: false,
       size: 4,
     );
+    const aiPackageEntry = CloudDriveEntry(
+      fsId: 45,
+      name: 'Lesson 1_ai_package.json',
+      path: '/英语/Lesson 1_ai_package.json',
+      isDirectory: false,
+      size: 4,
+    );
 
     setUp(() async {
       tempDir = await Directory.systemTemp.createTemp('baidu-import-test-');
@@ -442,6 +451,55 @@ void main() {
         ),
       );
       expect(api.fetchDownloadLinkCalls, 0);
+    });
+
+    test('导入解析包：下载 JSON 写入缓存后清理临时文件', () async {
+      api.bytesByFsId = {
+        aiPackageEntry.fsId: utf8.encode(
+          '{"items":[{"text":"Hello","translation":"你好"}]}',
+        ),
+      };
+      String? importedText;
+      service = DefaultBaiduNetdiskImportService(
+        credentialRepository: credentialRepository,
+        api: api,
+        resolveDataDir: () async => tempDir,
+        aiPackageImporter: (jsonText) async {
+          importedText = jsonText;
+          return const OfflineAiPackageImportResult(
+            totalEntries: 1,
+            translationCount: 1,
+            analysisCount: 0,
+            senseGroupCount: 0,
+            skippedCount: 0,
+            warnings: <String>[],
+          );
+        },
+      );
+
+      final result = await service.importAiPackage(
+        entry: aiPackageEntry,
+        downloadLinks: await prefetchLinks([aiPackageEntry]),
+      );
+
+      expect(result.totalEntries, 1);
+      expect(result.translationCount, 1);
+      expect(importedText, contains('"你好"'));
+      expect(api.fetchDownloadLinkCalls, 1);
+      expect(api.downloadCalls, 1);
+      expect(p.basename(api.lastSavePath!), '45.json');
+      expect(
+        File('${tempDir.path}/tmp/baidu_netdisk/45.json').existsSync(),
+        isFalse,
+      );
+    });
+
+    test('未配置解析包导入器时不下载', () async {
+      await expectLater(
+        service.importAiPackage(entry: aiPackageEntry, downloadLinks: const {}),
+        throwsA(isA<StateError>()),
+      );
+      expect(api.downloadCalls, 0);
     });
 
     test('导入音频时同批下载并挂载同名字幕，临时字幕文件被清理', () async {
