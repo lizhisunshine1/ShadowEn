@@ -753,7 +753,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: Text(l10n.viewSourceCode),
           trailing: const Icon(Icons.chevron_right),
           onTap: () =>
-              launchUrl(Uri.parse('https://github.com/echo-loop/Echo-Loop/')),
+              launchUrl(Uri.parse('https://github.com/lizhisunshine1/ShadowEn')),
         ),
       ],
     );

@@ -3,40 +3,47 @@
 </div>
 
 <div align="center">
-  <img src="assets/icon/app-icon-1024-rounded.png" alt="Echo Loop" width="128" />
+  <img src="assets/icon/app-icon-1024-rounded.png" alt="ShadowEn" width="128" />
 
-  <h1>Echo Loop — 最专业的英语精听 App</h1>
+  <h1>ShadowEn — 最专业的英语精听 App</h1>
 
   <p><strong>从此不必自己摸索怎么练好英语。</strong></p>
 
-  <p>精听 · 跟读 · 盲听 · 复述 · 复习，Echo Loop 按科学节奏推你走完。</p>
+  <p>精听 · 跟读 · 盲听 · 复述 · 复习，ShadowEn 按科学节奏推你走完。</p>
 
-  <p><sub><em>本项目由中央民族大学外国语学院 <a href="https://sfs.muc.edu.cn/info/1063/3729.htm">杨艳老师</a> 指导设计。</em></sub></p>
+  <p><sub><em>本项目参考开源项目 <a href="https://github.com/echo-loop/Echo-Loop">Echo Loop</a> 二次开发（AGPL-3.0），原项目由中央民族大学外国语学院 <a href="https://sfs.muc.edu.cn/info/1063/3729.htm">杨艳老师</a> 指导设计。</em></sub></p>
 
   <p>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="License: AGPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Platform-iOS%20%C2%B7%20Android-brightgreen.svg" alt="Platform" />
-    <a href="https://github.com/echo-loop/Echo-Loop/releases/latest"><img src="https://img.shields.io/github/v/release/echo-loop/Echo-Loop?label=release&color=orange" alt="Latest release" /></a>
-    <a href="https://github.com/echo-loop/Echo-Loop/releases"><img src="https://img.shields.io/github/downloads/echo-loop/Echo-Loop/total?label=downloads" alt="Total release downloads" /></a>
-    <a href="https://github.com/echo-loop/Echo-Loop/commits/main"><img src="https://img.shields.io/github/last-commit/echo-loop/Echo-Loop" alt="Last commit" /></a>
-  </p>
-
-  <p>
-    <a href="https://trendshift.io/repositories/41519?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-41519" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/41519/weekly?language=Dart" alt="echo-loop%2FEcho-Loop | Trendshift" width="250" height="55" /></a>
-  </p>
-
-  <p>
-    <a href="https://apps.apple.com/app/id6760324074"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="48" /></a>
-    <a href="https://play.google.com/store/apps/details?id=app.echoloop"><img src="assets/badges/google-play-en.png" alt="Get it on Google Play" height="40" /></a>
+    <a href="https://github.com/lizhisunshine1/ShadowEn"><img src="https://img.shields.io/badge/Source-ShadowEn-2ea44f.svg" alt="Source" /></a>
   </p>
 </div>
 
 
 ---
 
-## 📖 Echo Loop 是什么
+## 关于本项目
 
-**若英语听说也有一卷无上内功心法，Echo Loop 便是一部现代学习者的 E筋经**。这个 E，既是 Echo，也是 English，更是 Ear 与 Expression。它不传花拳绣腿，不教临场取巧，而是带你:
+**ShadowEn 是参考开源项目 Echo Loop 编写的二次开发版本**，遵循原项目的 AGPL-3.0 许可，主要用于个人自用与学习研究。
+
+- 原开源项目：<https://github.com/echo-loop/Echo-Loop>
+- 本仓库：<https://github.com/lizhisunshine1/ShadowEn>
+
+相对原项目，本版主要改动：
+
+- 品牌更名为 **ShadowEn**，App 图标与启动页换成新的“双圆环回波”图标。
+- 新增**可自行配置的大模型**：在设置里填 OpenAI 兼容接口地址、模型名和 API Key（默认预填智谱 `glm-4-flash`），启用后 AI 翻译、句子解析、查词等走自己的模型，不再依赖内置额度。
+- 新增**离线解析包导入**：支持导入 `*_ai_package.json` / `*_ai_cache.json`，把逐句翻译与解析结果一次性写入本地缓存。
+- **百度网盘导入支持同批勾选解析包**，下载后自动导入，无需再逐句跑 AI。
+
+除上述改动外，其余功能与原项目保持一致。
+
+---
+
+## 📖 ShadowEn 是什么
+
+**若英语听说也有一卷无上内功心法，ShadowEn 便是一部现代学习者的 E筋经**。这个 E，既是 Echo，也是 English，更是 Ear 与 Expression。它不传花拳绣腿，不教临场取巧，而是带你:
 
 - 先精听通脉，打通语音、词义与句意经脉
 - 再跟读运功，校准发音、节奏和语感
@@ -46,7 +53,7 @@
 初练之后，八阶回环自成周天，间隔复习固本培元，难句与生词也在一次次回炉中融会贯通，化为己用。
 练到深处，听力不再靠猜，口语不再硬憋，真正生出一身可持续增长的英语听说内功。
 
-说得直白一点，Echo Loop 是最专业的英语精听 App，也是一款科学高效的英语听说训练 App。它帮助你把一段音频从陌生练到真正听懂，再通过跟读和复述实现听说闭环，逐步练到脱口而出。系统会自动安排间隔复习和提醒，逐步推进训练节奏。你不用自己摸索方法，也不用手动控制流程，只需专注练习本身。
+说得直白一点，ShadowEn 是最专业的英语精听 App，也是一款科学高效的英语听说训练 App。它帮助你把一段音频从陌生练到真正听懂，再通过跟读和复述实现听说闭环，逐步练到脱口而出。系统会自动安排间隔复习和提醒，逐步推进训练节奏。你不用自己摸索方法，也不用手动控制流程，只需专注练习本身。
 
 ---
 
@@ -65,7 +72,7 @@
     <td align="center"><img src="assets/screenshots/07-favorites.png" alt="难句收藏" width="180" /><br/><sub>难句收藏，熟中生巧</sub></td>
     <td align="center"><img src="assets/screenshots/08-flashcard.png" alt="闪卡复习" width="180" /><br/><sub>闪卡复习，原句再现</sub></td>
     <td align="center"><img src="assets/screenshots/09-freestyle.png" alt="自由练习" width="180" /><br/><sub>按你的节奏，自由练习</sub></td>
-    <td align="center"><img src="assets/icon/app-icon-1024-rounded.png" alt="Echo Loop" width="120" /></td>
+    <td align="center"><img src="assets/icon/app-icon-1024-rounded.png" alt="ShadowEn" width="120" /></td>
   </tr>
 </table>
 
@@ -83,6 +90,8 @@
 - 📊 **学习数据统计**：记录学习时长、输入输出比例、唯一词汇量，让练了多少、说了多少一目了然。
 - 🎙️ **跟读 AI 评测**：自动对齐识别结果与原文，高亮命中词，并给出跟读评级。
 - 🎧 **导入本地音视频 + AI 字幕**：支持批量导入本地音频和视频，可导入本地字幕，也可用 AI 自动转录生成字幕。
+- 🧠 **可配置的大模型**：在设置里填 OpenAI 兼容地址、模型名和 API Key（默认智谱 `glm-4-flash`），AI 翻译、解析、查词走自己的模型。
+- 📦 **离线解析包导入**：导入 `*_ai_package.json` / `*_ai_cache.json`，批量写入逐句翻译与解析结果；百度网盘导入时可同批勾选解析包，下载后自动导入。
 - 🎬 **视频学习**：视频画面随句子同步，可隐藏画面只听声音；还能用字幕遮罩遮住视频里烧录的原字幕。
 - ✏️ **字幕编辑与音视频剪辑**：拆分、合并、改字、删句，在波形上直接调整时间；也可剪辑片段并导出。编辑字幕后，收藏和学习进度按时间区间保留。
 - 🔍 **手动查词**：学习页随时查词，保留查词历史，需要时可切换 AI 解释。
@@ -103,17 +112,17 @@
 
 **这些决策本身才是最消耗意志力的地方**：不是听不懂，是不知道下一步该做什么。
 
-Echo Loop 想做的，就是在不违背人性的前提下，用更科学的训练流程降低重复练习的执行成本。它把精听、跟读、盲听、复述和间隔复习串成一个自动推进的闭环：选一段你想听懂的音频，按下开始，从精听到通关，每一步它都会告诉你"现在做什么"。
+ShadowEn 想做的，就是在不违背人性的前提下，用更科学的训练流程降低重复练习的执行成本。它把精听、跟读、盲听、复述和间隔复习串成一个自动推进的闭环：选一段你想听懂的音频，按下开始，从精听到通关，每一步它都会告诉你"现在做什么"。
 
-你只需要坚持打开 App，剩下交给 Echo Loop。把一段材料练透，强过泛听 100 个音频。
+你只需要坚持打开 App，剩下交给 ShadowEn。把一段材料练透，强过泛听 100 个音频。
 
 ---
 
 ## 🆚 和其他方案的差异
 
-挑了四款国内学习者最熟的 App 对比。单看每一项功能，其它 App 也或多或少有；但 Echo Loop 真正的不同在于：**它把每一步串起来自动驱动你走完，你不需要自己摸索方法、控制遍数、掌握复习节奏。**
+挑了四款国内学习者最熟的 App 对比。单看每一项功能，其它 App 也或多或少有；但 ShadowEn 真正的不同在于：**它把每一步串起来自动驱动你走完，你不需要自己摸索方法、控制遍数、掌握复习节奏。**
 
-| 功能 | Echo Loop | 每日英语听力 | 可可英语 | 英语流利说 | Anki |
+| 功能 | ShadowEn | 每日英语听力 | 可可英语 | 英语流利说 | Anki |
 |---|---|---|---|---|---|
 | **学习节奏由 App 驱动** | ✅ 全自动 | ❌ | ❌ | ❌ | ❌ |
 | 听 → 说闭环（精听 + 跟读 + **复述**） | ✅ | ⚠️ 部分支持 | ⚠️ 部分支持 | ⚠️ 部分支持 | ❌ |
@@ -143,7 +152,7 @@ flowchart LR
   E --> F[通关<br/>完成本轮学习任务]
 ```
 
-**以上每一步，由 Echo Loop 自动驱动，不需要你判断。**
+**以上每一步，由 ShadowEn 自动驱动，不需要你判断。**
 
 你不需要管"现在该听几遍"、"上次那个素材该不该复习了"。打开 App，今天该做什么会直接呈现在你眼前。
 
@@ -169,37 +178,18 @@ flowchart LR
 
 ---
 
-## 📥 下载与试用
+## 📥 获取与试用
 
-<table>
-  <tr>
-    <td valign="middle">
-      <p>
-        <a href="https://apps.apple.com/app/id6760324074"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="App Store" height="48" /></a>
-        &nbsp;
-        <a href="https://play.google.com/store/apps/details?id=app.echoloop"><img src="assets/badges/google-play-en.png" alt="Get it on Google Play" height="40" /></a>
-        &nbsp;
-        <a href="https://github.com/echo-loop/Echo-Loop/releases"><img src="https://img.shields.io/badge/Android-下载%20APK-3DDC84?logo=android&logoColor=white&style=for-the-badge" alt="Android APK" height="48" /></a>
-      </p>
-      <p><sub>桌面端：macOS 开发中 · Windows 规划中 · Web 暂无计划</sub></p>
-    </td>
-    <td valign="middle" align="center" width="120">
-      <img src="assets/qr/app-store.png" alt="App Store 二维码" width="110" /><br/>
-      <sub>App Store</sub>
-    </td>
-    <td valign="middle" align="center" width="120">
-      <img src="assets/qr/google-play.png" alt="Google Play 二维码" width="110" /><br/>
-      <sub>Google Play</sub>
-    </td>
-  </tr>
-</table>
+本仓库为自用版本，未上架应用商店。Android 安装包在仓库 `release/` 目录（`ShadowEn-dev-release-*.apk`，arm64，dev 包名 `app.echoloop.dev`）。
+
+原项目的 App Store / Google Play 版本见 [Echo Loop](https://github.com/echo-loop/Echo-Loop)。
 
 ---
 
 ## ❓ 常见问题
 
 <details>
-<summary><strong>Echo Loop 免费吗？</strong></summary>
+<summary><strong>ShadowEn 免费吗？</strong></summary>
 
 基础功能完全免费，不限次数、不限数量：
 
@@ -239,19 +229,19 @@ AI 讲解类功能每月有一份免费额度，大多数用户日常学习够�
 <details>
 <summary><strong>支持哪些平台？</strong></summary>
 
-目前主力是 **iOS 和 Android**，在 App Store、Google Play 下载，或者在 [Releases](https://github.com/echo-loop/Echo-Loop/releases) 下载 Android APK。macOS 桌面版正在开发中，Windows 桌面版规划中，以后会正式发布。
+目前主力是 **iOS 和 Android**。本仓库自用版只提供 Android APK（见仓库 `release/` 目录）；上架商店的版本见原项目 [Echo Loop](https://github.com/echo-loop/Echo-Loop)。macOS 桌面版正在开发中，Windows 桌面版规划中，以后会正式发布。
 
 想现在就在电脑上用，可以这样装：
 
-- **Mac（M 系列芯片）**：打开 Mac App Store 搜索 Echo Loop，直接安装 iOS 版
-- **Windows**：先安装腾讯应用宝，再在应用宝里安装 Echo Loop 的 Android APK
+- **Mac（M 系列芯片）**：打开 Mac App Store 搜索 Echo Loop，直接安装原项目的 iOS 版
+- **Windows**：先安装腾讯应用宝，再在应用宝里安装 ShadowEn 的 Android APK
 
 </details>
 
 <details>
 <summary><strong>和其他英语 App 有什么不同？</strong></summary>
 
-其他 App 主要提供材料和工具，怎么练要靠你自己安排。Echo Loop 管的是「怎么练」：精听、跟读、盲听、复述、间隔复习串成一个流程，每一步都由 App 告诉你接下来做什么，你不用自己定计划、数遍数、记复习时间。详细对比见上方「🆚 和其他方案的差异」。
+其他 App 主要提供材料和工具，怎么练要靠你自己安排。ShadowEn 管的是「怎么练」：精听、跟读、盲听、复述、间隔复习串成一个流程，每一步都由 App 告诉你接下来做什么，你不用自己定计划、数遍数、记复习时间。详细对比见上方「🆚 和其他方案的差异」。
 
 </details>
 
@@ -297,12 +287,12 @@ AI 讲解类功能每月有一份免费额度，大多数用户日常学习够�
 
 ---
 
-## 💬 加入社群
+## 💬 原项目社群
 
-和其他认真练英语的伙伴一起：交流学习方法、分享学习资源、反馈使用体验、第一时间收到新功能更新。
+以下为原开源项目 Echo Loop 的交流渠道，本项目沿用其方法讨论，不再单独建群。
 
 - [加入 QQ 群（1109595757）](https://qm.qq.com/q/f4YeczPPUc)：和其他认真练英语的伙伴交流学习方法、分享学习资源。
-- [微信联系我们](https://i.postimg.cc/P5tVpPTV/echo-loop-wecom.jpg)：扫描二维码联系 Echo Loop。
+- [微信联系原项目](https://i.postimg.cc/P5tVpPTV/echo-loop-wecom.jpg)：扫描二维码联系原项目作者。
 - [关注 B 站](https://space.bilibili.com/509449049/upload/video)：获取英语学习内容和功能更新。
 - [关注小红书](https://xhslink.cn/m/4zOdGUcDH4N)：获取使用技巧、功能更新和英语学习内容。
 
@@ -349,21 +339,15 @@ AI 讲解类功能每月有一份免费额度，大多数用户日常学习够�
 
 ## ⭐ Star History
 
-<a href="https://www.star-history.com/?repos=echo-loop%2FEcho-Loop&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&theme=dark&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
- </picture>
-</a>
+本项目为个人二次开发版本，Star 历史请看原项目：<https://github.com/echo-loop/Echo-Loop>。
 
 ---
 
 ## 🎓 学术指导 & 致谢
 
-**学术指导**
+**致谢**
 
-感谢 [杨艳老师](https://sfs.muc.edu.cn/info/1063/3729.htm)（中央民族大学外国语学院；北京大学英语语言文学博士）对本项目方法论的指导。
+本项目参考开源项目 [Echo Loop](https://github.com/echo-loop/Echo-Loop) 编写，方法论与核心实现来自原项目。
 
 **核心依赖**
 
@@ -381,8 +365,8 @@ AI 讲解类功能每月有一份免费额度，大多数用户日常学习够�
 <summary><strong>🚀 快速开始</strong></summary>
 
 ```bash
-git clone git@github.com:echo-loop/Echo-Loop.git
-cd Echo-Loop
+git clone https://github.com/lizhisunshine1/ShadowEn.git
+cd ShadowEn
 cp .dev.env.template .dev.env   # 填入 Supabase / Google 等编译期变量
 flutter pub get
 dart run build_runner build
@@ -534,7 +518,7 @@ flutter run --release -d <DEVICE_ID> --dart-define-from-file=.dev.env
 
 ---
 
-国内 AtomGit 托管：<a href="https://atomgit.com/echo-loop/Echo-Loop">Echo Loop AtomGit 项目主页</a>
+本仓库地址：<a href="https://github.com/lizhisunshine1/ShadowEn">https://github.com/lizhisunshine1/ShadowEn</a>
 
 ## 📄 License
 

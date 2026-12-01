@@ -96,6 +96,9 @@
 
 - [x] App 名称改为 ShadowEn：Android 由 `android/app/build.gradle.kts` 的 `resValue("string", "app_name", ...)` 提供（prod `ShadowEn` / dev `ShadowEn Dev`），iOS 由 `APP_DISPLAY_NAME`（prod `ShadowEn` / dev `ShadowEn Dev`）与 `Info.plist` 的 `CFBundleName` 提供。包名 / applicationId / bundle id 未改动。**完成时间**: 2026-11-30
 - [x] 启动图标换成「双圆环回波」方案：`mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png`（48~192，保留圆角透明外框）与 `ios/Runner/Assets.xcassets/AppIcon.appiconset` 全部尺寸（20~1024，满幅不透明，原图白色角落填成深色底部）。生成脚本 `build/icon_work/gen_icons.py`（构建目录，不入库）。**完成时间**: 2026-11-30
+- [x] 启动页与 App 内图标同步换成新方案：Android `drawable-*dpi/startup_logo.png`（96~384）与 Android 12+ `drawable-*dpi/startup_splash_icon.png`（288dp 画布居中 96dp 图标，替换原矢量 `startup_splash_icon.xml`）；iOS `StartupLogo.imageset`（96/192/288）；App 内使用的 `assets/icon/app-icon-1024{,-alpha,-rounded}.png`、`app-icon-96.png`。生成脚本 `build/icon_work/gen_splash.py`。**完成时间**: 2026-12-01
+- [x] 设置页「查看源码」链接改为本仓库 `https://github.com/lizhisunshine1/ShadowEn`（`lib/screens/settings_screen.dart`）。**完成时间**: 2026-12-01
+- [x] 产品文档按现状更新：`README.md` / `README.en.md` / `PRODUCT.md` 更名为 ShadowEn、新增「关于本项目」说明基于开源项目 Echo Loop 二次开发（含原项目地址），补充可配置大模型、离线解析包导入、网盘同批导入解析包三项新能力；移除原项目商店与社群专属内容。**完成时间**: 2026-12-01
 
 ## 优先处理
 

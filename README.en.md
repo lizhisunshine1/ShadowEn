@@ -3,41 +3,48 @@
 </div>
 
 <div align="center">
-  <img src="assets/icon/app-icon-1024-rounded.png" alt="Echo Loop" width="128" />
+  <img src="assets/icon/app-icon-1024-rounded.png" alt="ShadowEn" width="128" />
 
-  <h1>Echo Loop — The Most Professional English Intensive Listening App</h1>
+  <h1>ShadowEn — The Most Professional English Intensive Listening App</h1>
 
   <p><strong>You no longer have to figure out how to practice English on your own.</strong></p>
 
-  <p>Intensive listening · Shadowing · Blind listening · Retelling · Review — Echo Loop guides you through every step at a scientifically-paced rhythm.</p>
+  <p>Intensive listening · Shadowing · Blind listening · Retelling · Review — ShadowEn guides you through every step at a scientifically-paced rhythm.</p>
 
-  <p><sub><em>This project is academically advised by <a href="https://sfs.muc.edu.cn/info/1063/3729.htm"> Yang Yan</a> from the School of Foreign Studies, Minzu University of China.</em></sub></p>
+  <p><sub><em>This project is a fork of the open-source project <a href="https://github.com/echo-loop/Echo-Loop">Echo Loop</a> (AGPL-3.0), which was academically advised by <a href="https://sfs.muc.edu.cn/info/1063/3729.htm"> Yang Yan</a> from the School of Foreign Studies, Minzu University of China.</em></sub></p>
 
   <p>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue.svg" alt="License: AGPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Platform-iOS%20%C2%B7%20Android-brightgreen.svg" alt="Platform" />
-    <a href="https://github.com/echo-loop/Echo-Loop/releases/latest"><img src="https://img.shields.io/github/v/release/echo-loop/Echo-Loop?label=release&color=orange" alt="Latest release" /></a>
-    <a href="https://github.com/echo-loop/Echo-Loop/releases"><img src="https://img.shields.io/github/downloads/echo-loop/Echo-Loop/total?label=downloads" alt="Total release downloads" /></a>
-    <a href="https://github.com/echo-loop/Echo-Loop/commits/main"><img src="https://img.shields.io/github/last-commit/echo-loop/Echo-Loop" alt="Last commit" /></a>
-  </p>
-
-  <p>
-    <a href="https://trendshift.io/repositories/41519?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-41519" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/41519/weekly?language=Dart" alt="echo-loop%2FEcho-Loop | Trendshift" width="250" height="55" /></a>
-  </p>
-
-  <p>
-    <a href="https://apps.apple.com/app/id6760324074"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="48" /></a>
-    <a href="https://play.google.com/store/apps/details?id=app.echoloop"><img src="assets/badges/google-play-en.png" alt="Get it on Google Play" height="48" /></a>
+    <a href="https://github.com/lizhisunshine1/ShadowEn"><img src="https://img.shields.io/badge/Source-ShadowEn-2ea44f.svg" alt="Source" /></a>
   </p>
 </div>
 
 ---
 
-## 📖 What is Echo Loop
+## About this project
 
-Put plainly, **Echo Loop is the most professional English intensive-listening app**, and a science-driven English listening and speaking trainer. It takes a piece of audio from unfamiliar to genuinely understood, then closes the loop with shadowing and retelling until you can say it naturally. Spaced review and reminders keep the rhythm moving automatically, so you don't have to work out the method or manage the process yourself. Just focus on practicing.
+**ShadowEn is built on top of the open-source project Echo Loop** and is distributed under the same AGPL-3.0 license. It is a personal fork for self-use and study.
 
-Echo Loop guides you through four steps:
+- Original project: <https://github.com/echo-loop/Echo-Loop>
+- This repository: <https://github.com/lizhisunshine1/ShadowEn>
+
+Changes compared with the original:
+
+- Rebranded as **ShadowEn**, with a new "double-ring echo" app icon and splash screen.
+- **Configurable LLM**: set any OpenAI-compatible base URL, model name and API key in Settings (Zhipu `glm-4-flash` pre-filled by default). AI translation, analysis and dictionary lookups then use your own model instead of the built-in quota.
+- **Offline analysis package import**: import `*_ai_package.json` / `*_ai_cache.json` to write per-sentence translations and analyses into the local cache in one go.
+- **Baidu Netdisk import can select analysis packages in the same batch** and imports them automatically after download.
+
+Everything else follows the original project.
+
+---
+
+## 📖 What is ShadowEn
+
+Put plainly, **ShadowEn is the most professional English intensive-listening app**, and a science-driven English listening and speaking trainer. It takes a piece of audio from unfamiliar to genuinely understood, then closes the loop with shadowing and retelling until you can say it naturally. Spaced review and reminders keep the rhythm moving automatically, so you don't have to work out the method or manage the process yourself. Just focus on practicing.
+
+ShadowEn guides you through four steps:
 
 - **Intensive listening first**: understand the material sentence by sentence and flag the hard sentences
 - **Shadowing**: match pronunciation, rhythm and intonation
@@ -63,7 +70,7 @@ After the first pass, spaced review reinforces the material, and hard sentences 
     <td align="center"><img src="assets/screenshots/07-favorites.png" alt="Saved sentences" width="180" /><br/><sub>Saved hard sentences, practice to mastery</sub></td>
     <td align="center"><img src="assets/screenshots/08-flashcard.png" alt="Flashcard review" width="180" /><br/><sub>Flashcard review with original context</sub></td>
     <td align="center"><img src="assets/screenshots/09-freestyle.png" alt="Freestyle practice" width="180" /><br/><sub>Practice freely at your own pace</sub></td>
-    <td align="center"><img src="assets/icon/app-icon-1024-rounded.png" alt="Echo Loop" width="120" /></td>
+    <td align="center"><img src="assets/icon/app-icon-1024-rounded.png" alt="ShadowEn" width="120" /></td>
   </tr>
 </table>
 
@@ -81,6 +88,8 @@ After the first pass, spaced review reinforces the material, and hard sentences 
 - 📊 **Learning statistics**: Tracks practice time, input/output ratio, and unique vocabulary — see exactly how much you've practiced and spoken.
 - 🎙️ **AI shadowing evaluation**: Automatically aligns ASR results with the original text, highlights matched words, and gives a shadowing rating.
 - 🎧 **Local audio & video import + AI subtitles**: Batch-import local audio and video, import existing subtitles, or auto-transcribe with AI.
+- 🧠 **Configurable LLM**: Set any OpenAI-compatible base URL, model name and API key in Settings (Zhipu `glm-4-flash` by default), and AI translation, analysis and lookups run on your own model.
+- 📦 **Offline analysis package import**: Import `*_ai_package.json` / `*_ai_cache.json` to fill per-sentence translations and analyses at once; Baidu Netdisk imports can include packages in the same batch.
 - 🎬 **Video learning**: The picture stays in sync with each sentence, and you can hide it to listen audio-only. Subtitle masking covers the original subtitles burned into the video.
 - ✏️ **Subtitle editing & media trimming**: Split, merge, retype and delete sentences, and adjust timing directly on the waveform. You can also trim clips and export them. After you edit subtitles, favorites and learning progress are kept by time range.
 - 🔍 **Manual word lookup**: Look up words anytime from the study page, keep a lookup history, and switch to AI explanations when needed.
@@ -95,17 +104,17 @@ When using other English-learning apps, you have to decide for yourself: how man
 
 **Those decisions themselves are what drains your willpower** — it's not that you can't understand, it's that you don't know what to do next.
 
-Echo Loop takes those decisions off your plate. Pick a piece of audio you want to understand, hit start, and from intensive listening to completion, every step tells you "what to do right now".
+ShadowEn takes those decisions off your plate. Pick a piece of audio you want to understand, hit start, and from intensive listening to completion, every step tells you "what to do right now".
 
-You just need to keep opening the app — Echo Loop handles the rest. Practicing one piece thoroughly beats listening to 100 random ones.
+You just need to keep opening the app — ShadowEn handles the rest. Practicing one piece thoroughly beats listening to 100 random ones.
 
 ---
 
 ## 🆚 How it differs from other solutions
 
-We picked four English-learning apps most familiar to Chinese learners for comparison. Each individual feature exists, more or less, in other apps. But Echo Loop's real difference is this: **it strings every step together and drives you through automatically — you don't need to figure out the method, control repetition counts, or manage review intervals yourself.**
+We picked four English-learning apps most familiar to Chinese learners for comparison. Each individual feature exists, more or less, in other apps. But ShadowEn's real difference is this: **it strings every step together and drives you through automatically — you don't need to figure out the method, control repetition counts, or manage review intervals yourself.**
 
-| Feature | Echo Loop | Daily English Listening | Kekenet | Liulishuo | Anki |
+| Feature | ShadowEn | Daily English Listening | Kekenet | Liulishuo | Anki |
 |---|---|---|---|---|---|
 | **App-driven learning rhythm** | ✅ Fully automatic | ❌ | ❌ | ❌ | ❌ |
 | Listen → speak loop (intensive + shadowing + **retelling**) | ✅ | ⚠️ Partial | ⚠️ Partial | ⚠️ Partial | ❌ |
@@ -135,7 +144,7 @@ flowchart LR
   E --> F[Completion<br/>Finish this round of learning]
 ```
 
-**Every step above is auto-driven by Echo Loop — no judgment calls required.**
+**Every step above is auto-driven by ShadowEn — no judgment calls required.**
 
 You don't need to manage "how many times should I listen" or "is it time to review last week's material". Open the app, and what to do today appears right in front of you.
 
@@ -163,35 +172,16 @@ Each piece of material is split into 1 first-pass session + 7 spaced reviews. Th
 
 ## 📥 Download & try it
 
-<table>
-  <tr>
-    <td valign="middle">
-      <p>
-        <a href="https://apps.apple.com/app/id6760324074"><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="App Store" height="48" /></a>
-        &nbsp;
-        <a href="https://play.google.com/store/apps/details?id=app.echoloop"><img src="assets/badges/google-play-en.png" alt="Get it on Google Play" height="48" /></a>
-        &nbsp;
-        <a href="https://github.com/echo-loop/Echo-Loop/releases"><img src="https://img.shields.io/badge/Android-Download%20APK-3DDC84?logo=android&logoColor=white&style=for-the-badge" alt="Android APK" height="48" /></a>
-      </p>
-      <p><sub>Desktop: macOS in development · Windows planned · Web not planned</sub></p>
-    </td>
-    <td valign="middle" align="center" width="120">
-      <img src="assets/qr/app-store.png" alt="App Store QR code" width="110" /><br/>
-      <sub>Scan to download iOS</sub>
-    </td>
-    <td valign="middle" align="center" width="120">
-      <img src="assets/qr/google-play.png" alt="Google Play QR code" width="110" /><br/>
-      <sub>Scan to download Android</sub>
-    </td>
-  </tr>
-</table>
+This repository is a personal build and is not on any app store. The Android APK lives in the repo's `release/` folder (`ShadowEn-dev-release-*.apk`, arm64, dev package `app.echoloop.dev`).
+
+For the original App Store / Google Play versions, see [Echo Loop](https://github.com/echo-loop/Echo-Loop).
 
 ---
 
 ## ❓ FAQ
 
 <details>
-<summary><strong>Is Echo Loop free?</strong></summary>
+<summary><strong>Is ShadowEn free?</strong></summary>
 
 All core features are free, with no usage caps and no item limits:
 
@@ -231,19 +221,19 @@ The code is fully open source (AGPL-3.0). Every AI request costs us money paid t
 <details>
 <summary><strong>Which platforms are supported?</strong></summary>
 
-Right now the focus is **iOS and Android**: get it from the App Store or Google Play, or download the Android APK from [Releases](https://github.com/echo-loop/Echo-Loop/releases). The native macOS version is in development, and a Windows version is planned; both will be officially released later.
+Right now the focus is **iOS and Android**. This personal fork only ships an Android APK (in the repo's `release/` folder); the store versions belong to the original [Echo Loop](https://github.com/echo-loop/Echo-Loop). The native macOS version is in development, and a Windows version is planned; both will be officially released later.
 
 To use it on a computer today:
 
-- **Mac (Apple silicon)**: search for Echo Loop in the Mac App Store and install the iOS version directly
-- **Windows**: install Tencent's YingYongBao (应用宝) app store, then install the Echo Loop Android APK inside it
+- **Mac (Apple silicon)**: search for ShadowEn in the Mac App Store and install the iOS version directly
+- **Windows**: install Tencent's YingYongBao (应用宝) app store, then install the ShadowEn Android APK inside it
 
 </details>
 
 <details>
 <summary><strong>How is it different from other English apps?</strong></summary>
 
-Other apps mostly give you materials and tools and leave it to you to work out how to practice. Echo Loop handles the *how*: intensive listening, shadowing, blind listening, retelling and spaced review run as a single flow, and the app tells you what to do at every step. You don't need to make a plan, count repetitions or track review dates. See "🆚 How it differs from other solutions" above for a detailed comparison.
+Other apps mostly give you materials and tools and leave it to you to work out how to practice. ShadowEn handles the *how*: intensive listening, shadowing, blind listening, retelling and spaced review run as a single flow, and the app tells you what to do at every step. You don't need to make a plan, count repetitions or track review dates. See "🆚 How it differs from other solutions" above for a detailed comparison.
 
 </details>
 
@@ -289,12 +279,12 @@ Your learning data is stored on your device. Before switching phones or reinstal
 
 ---
 
-## 💬 Join the community
+## 💬 Original project community
 
-Practice English alongside other committed learners: share methods, give feedback, and be the first to hear about new features.
+These are the community channels of the original Echo Loop project, which this fork follows for learning-method discussion.
 
 - [Join the QQ group (1109595757)](https://qm.qq.com/q/f4YeczPPUc): Share learning methods and resources with other committed learners.
-- [Contact us on WeChat](https://i.postimg.cc/P5tVpPTV/echo-loop-wecom.jpg): Scan the QR code to contact Echo Loop.
+- [Contact the original project on WeChat](https://i.postimg.cc/P5tVpPTV/echo-loop-wecom.jpg): Scan the QR code to contact the original author.
 - [Follow us on Bilibili](https://space.bilibili.com/509449049/upload/video): Get English-learning content and feature updates.
 - [Follow us on Xiaohongshu](https://xhslink.cn/m/4zOdGUcDH4N): Get practical tips, feature updates, and English-learning content.
 
@@ -341,21 +331,15 @@ Practice English alongside other committed learners: share methods, give feedbac
 
 ## ⭐ Star History
 
-<a href="https://www.star-history.com/?repos=echo-loop%2FEcho-Loop&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&theme=dark&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=echo-loop/Echo-Loop&type=date&legend=top-left&sealed_token=Yn1CvBygp-TANTMrrjOoIPcBqfBW4dJBno9qMlDVPTRaqlNZEvy5k6QNjheAb8AxwJ3ygwow4Zszp0Z5XCtxf7OP4MOtE_fCjKTjyBALH5gvoX-6BOLIIQ" />
- </picture>
-</a>
+This is a personal fork; see the original project for its star history: <https://github.com/echo-loop/Echo-Loop>.
 
 ---
 
 ## 🎓 Academic guidance & acknowledgements
 
-**Academic guidance**
+**Acknowledgements**
 
-Thanks to [Yang Yan](https://sfs.muc.edu.cn/info/1063/3729.htm) (School of Foreign Studies, Minzu University of China; PhD in English Language and Literature, Peking University) for guiding this project's methodology.
+This project is built on the open-source project [Echo Loop](https://github.com/echo-loop/Echo-Loop); its methodology and core implementation come from the original project.
 
 **Core dependencies**
 
@@ -373,8 +357,8 @@ Thanks to [Yang Yan](https://sfs.muc.edu.cn/info/1063/3729.htm) (School of Forei
 <summary><strong>🚀 Quick start</strong></summary>
 
 ```bash
-git clone git@github.com:echo-loop/Echo-Loop.git
-cd Echo-Loop
+git clone https://github.com/lizhisunshine1/ShadowEn.git
+cd ShadowEn
 cp .dev.env.template .dev.env   # fill in Supabase / Google settings
 flutter pub get
 dart run build_runner build
@@ -531,7 +515,7 @@ flutter run --release -d <DEVICE_ID> --dart-define-from-file=.dev.env
 
 ---
 
-AtomGit mirror for users in China: <a href="https://atomgit.com/echo-loop/Echo-Loop">Echo Loop on AtomGit</a>
+Repository: <a href="https://github.com/lizhisunshine1/ShadowEn">https://github.com/lizhisunshine1/ShadowEn</a>
 
 ## 📄 License
 
